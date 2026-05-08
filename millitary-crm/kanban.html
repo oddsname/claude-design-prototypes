@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Оперативні завдання — ПСОС</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-base: #0f1117;
+    --bg-surface: #161b27;
+    --bg-elevated: #1e2535;
+    --bg-hover: #222b3a;
+    --border: #2a3347;
+    --border-light: #1e2535;
+    --text-primary: #e8eaf0;
+    --text-secondary: #8892a4;
+    --text-muted: #525e72;
+    --accent-navy: #1a3a6b;
+    --accent-navy-bright: #2563eb;
+    --accent-green-dim: #1a3a2a;
+    --accent-green: #16a34a;
+    --accent-amber-dim: #92400e;
+    --accent-amber: #d97706;
+    --accent-red-dim: #7f1d1d;
+    --accent-red: #dc2626;
+    --accent-blue-dim: #1e3a5f;
+    --accent-blue: #3b82f6;
+    --accent-orange-dim: #7c2d12;
+    --accent-orange: #ea580c;
+    --sidebar-width: 240px;
+    --topbar-height: 56px;
+    --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  html, body { height: 100%; background: var(--bg-base); color: var(--text-primary); font-family: var(--font-main); font-size: 14px; line-height: 1.5; overflow: hidden; }
+
+  .shell { display: flex; height: 100vh; overflow: hidden; }
+
+  .sidebar { width: var(--sidebar-width); min-width: var(--sidebar-width); background: #0d1120; border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; z-index: 100; }
+  .sidebar-logo { height: var(--topbar-height); display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .sidebar-logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, #1a3a6b 0%, #2563eb 100%); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .sidebar-logo-text { font-size: 13px; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
+  .sidebar-logo-sub { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .sidebar-section-label { font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; padding: 16px 16px 6px; }
+  .sidebar-nav { flex: 1; overflow-y: auto; padding: 8px 0; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 16px; cursor: pointer; text-decoration: none; color: var(--text-secondary); font-size: 13px; transition: all 0.15s; border-left: 2px solid transparent; }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text-primary); }
+  .nav-item.active { background: rgba(37,99,235,0.1); color: var(--accent-navy-bright); border-left-color: var(--accent-navy-bright); font-weight: 500; }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+  .sidebar-footer { border-top: 1px solid var(--border); padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .sidebar-footer-item { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 4px; color: var(--text-muted); font-size: 12px; cursor: pointer; text-decoration: none; transition: all 0.15s; }
+  .sidebar-footer-item:hover { background: rgba(255,255,255,0.04); color: var(--text-secondary); }
+
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+  .topbar { height: var(--topbar-height); background: var(--bg-surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 20px; gap: 12px; flex-shrink: 0; z-index: 50; }
+  .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .breadcrumb-sep { color: var(--text-muted); }
+  .breadcrumb-item { color: var(--text-secondary); }
+  .breadcrumb-item.current { color: var(--text-primary); font-weight: 500; }
+  .topbar-spacer { flex: 1; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+  .topbar-icon-btn { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; }
+  .user-chip { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-elevated); cursor: pointer; }
+  .user-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #1a3a6b 0%, #2563eb 100%); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; }
+  .user-name { font-size: 12px; font-weight: 600; color: var(--text-primary); line-height: 1; }
+  .user-role { font-size: 10px; color: var(--text-muted); line-height: 1; }
+
+  .content { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+
+  /* Filter bar */
+  .filter-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 20px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .filter-label { font-size: 12px; color: var(--text-muted); }
+
+  .avatar-chip {
+    display: flex; align-items: center; gap: 5px;
+    padding: 3px 8px 3px 4px;
+    border-radius: 16px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-secondary);
+    transition: all 0.15s;
+  }
+  .avatar-chip:hover { border-color: #3a4560; color: var(--text-primary); }
+  .avatar-chip.active { background: rgba(37,99,235,0.12); border-color: rgba(37,99,235,0.35); color: var(--accent-navy-bright); }
+  .avatar-chip .mini-av { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #fff; }
+
+  .filter-pill {
+    display: flex; align-items: center; gap: 5px;
+    padding: 3px 10px;
+    border-radius: 16px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-secondary);
+    transition: all 0.15s;
+  }
+  .filter-pill:hover { border-color: #3a4560; color: var(--text-primary); }
+  .filter-pill.active { background: rgba(37,99,235,0.12); border-color: rgba(37,99,235,0.35); color: var(--accent-navy-bright); }
+
+  .filter-sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+  .filter-spacer { flex: 1; }
+
+  .toolbar-btn { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-secondary); font-size: 12px; font-family: var(--font-main); cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+  .toolbar-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+  /* Board */
+  .board { flex: 1; overflow-x: auto; overflow-y: hidden; display: flex; padding: 16px; gap: 14px; align-items: flex-start; }
+
+  /* Column */
+  .kanban-col {
+    width: 280px;
+    min-width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 100%;
+  }
+
+  .col-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 4px;
+    height: 34px;
+    flex-shrink: 0;
+  }
+
+  .col-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .col-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: rgba(255,255,255,0.08); color: var(--text-muted); font-size: 11px; font-weight: 600; }
+  .col-spacer { flex: 1; }
+  .col-add { width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; font-weight: 300; transition: all 0.15s; }
+  .col-add:hover { background: var(--bg-elevated); color: var(--text-primary); }
+
+  .col-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .col-dot.new { background: #64748b; }
+  .col-dot.active { background: var(--accent-blue); box-shadow: 0 0 6px rgba(59,130,246,0.5); }
+  .col-dot.review { background: var(--accent-amber); }
+  .col-dot.done { background: var(--accent-green); }
+  .col-dot.cancel { background: #374151; }
+
+  .col-scroll { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 4px; }
+
+  /* Card */
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+    position: relative;
+  }
+  .card:hover { background: var(--bg-elevated); border-color: #3a4560; }
+
+  .card.priority-critical { border-left-color: var(--accent-red); }
+  .card.priority-high { border-left-color: var(--accent-orange); }
+  .card.priority-medium { border-left-color: var(--accent-blue); }
+  .card.priority-low { border-left-color: #4b5563; }
+
+  .card.selected {
+    border-color: rgba(37,99,235,0.5);
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.2), 0 4px 16px rgba(0,0,0,0.3);
+    background: var(--bg-elevated);
+  }
+
+  .card-top { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+  .card-id { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); flex-shrink: 0; margin-top: 2px; }
+  .card-title { font-size: 13px; font-weight: 500; color: var(--text-primary); line-height: 1.3; flex: 1; }
+  .card-title.expanded { color: #fff; }
+
+  .priority-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid;
+    flex-shrink: 0;
+  }
+
+  .p-critical { background: rgba(220,38,38,0.12); color: #f87171; border-color: rgba(220,38,38,0.3); }
+  .p-high { background: rgba(234,88,12,0.12); color: #fb923c; border-color: rgba(234,88,12,0.3); }
+  .p-medium { background: rgba(59,130,246,0.12); color: #60a5fa; border-color: rgba(59,130,246,0.3); }
+  .p-low { background: rgba(100,116,139,0.12); color: #94a3b8; border-color: rgba(100,116,139,0.3); }
+
+  .card-labels { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .label-tag { font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: 500; }
+  .label-logistics { background: rgba(124,58,237,0.15); color: #a78bfa; }
+  .label-personnel { background: rgba(20,184,166,0.15); color: #2dd4bf; }
+  .label-combat { background: rgba(220,38,38,0.15); color: #f87171; }
+  .label-training { background: rgba(234,88,12,0.15); color: #fb923c; }
+  .label-intel { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  .label-medical { background: rgba(22,163,74,0.15); color: #4ade80; }
+  .label-comms { background: rgba(217,119,6,0.15); color: #fbbf24; }
+  .label-admin { background: rgba(100,116,139,0.15); color: #94a3b8; }
+
+  .card-footer { display: flex; align-items: center; gap: 8px; }
+  .assignee { display: flex; align-items: center; gap: 5px; flex: 1; }
+  .mini-av { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .assignee-name { font-size: 11px; color: var(--text-secondary); }
+  .card-due { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+  .card-due.overdue { color: #f87171; }
+  .card-due.urgent { color: #fbbf24; }
+  .card-attach { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 3px; }
+
+  /* Expanded card description */
+  .card-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 8px;
+    padding: 8px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 4px;
+    border-left: 2px solid rgba(37,99,235,0.4);
+  }
+
+  .card-meta {
+    display: flex; gap: 12px; flex-wrap: wrap;
+    font-size: 11px; color: var(--text-muted);
+    margin-top: 8px; padding-top: 8px;
+    border-top: 1px solid var(--border-light);
+  }
+  .card-meta-item { display: flex; align-items: center; gap: 4px; }
+
+  /* Column colors */
+  .col-new .col-header { border-bottom: 2px solid #475569; margin-bottom: 4px; }
+  .col-active .col-header { border-bottom: 2px solid var(--accent-blue); margin-bottom: 4px; }
+  .col-review .col-header { border-bottom: 2px solid var(--accent-amber); margin-bottom: 4px; }
+  .col-done .col-header { border-bottom: 2px solid var(--accent-green); margin-bottom: 4px; }
+  .col-cancel .col-header { border-bottom: 2px solid #374151; margin-bottom: 4px; }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2a3347; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">⚔</div>
+      <div>
+        <div class="sidebar-logo-text">ПСОС</div>
+        <div class="sidebar-logo-sub">Система управління</div>
+      </div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="sidebar-section-label">Основне</div>
+      <a href="personnel-list.html" class="nav-item"><span class="nav-icon">👥</span>Реєстр особового складу</a>
+      <a href="staffing.html" class="nav-item"><span class="nav-icon">🗂</span>Штатний розпис</a>
+      <a href="kanban.html" class="nav-item active"><span class="nav-icon">📋</span>Оперативні завдання</a>
+      <a href="daily-status.html" class="nav-item"><span class="nav-icon">📊</span>Щоденний стан</a>
+      <a href="status-calendar.html" class="nav-item"><span class="nav-icon">📅</span>Календар статусів</a>
+      <div class="sidebar-section-label">Звіти</div>
+      <a href="#" class="nav-item"><span class="nav-icon">📈</span>Аналітика</a>
+      <a href="#" class="nav-item"><span class="nav-icon">📤</span>Експорт даних</a>
+    </div>
+    <div class="sidebar-footer">
+      <a href="#" class="sidebar-footer-item">⚙ Налаштування</a>
+      <a href="#" class="sidebar-footer-item">❓ Довідка</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <span class="breadcrumb-item">в/ч А1285</span>
+        <span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-item current">Оперативні завдання</span>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <button class="topbar-icon-btn">🔔</button>
+        <button class="topbar-icon-btn">⛶</button>
+        <div class="user-chip">
+          <div class="user-avatar" style="background:linear-gradient(135deg,#1a3a6b,#2563eb);">МК</div>
+          <div>
+            <div class="user-name">Майор Коваленко</div>
+            <div class="user-role">Нач. штабу</div>
+          </div>
+          <span style="color:var(--text-muted);font-size:10px;margin-left:4px;">▾</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- Filter bar -->
+      <div class="filter-bar">
+        <span class="filter-label">Виконавець:</span>
+        <div class="avatar-chip active">
+          <div class="mini-av" style="background:linear-gradient(135deg,#1a3a6b,#2563eb);">МК</div>
+          Коваленко
+        </div>
+        <div class="avatar-chip">
+          <div class="mini-av" style="background:linear-gradient(135deg,#065f46,#16a34a);">ПО</div>
+          Петренко
+        </div>
+        <div class="avatar-chip">
+          <div class="mini-av" style="background:linear-gradient(135deg,#7c2d12,#ea580c);">СМ</div>
+          Сидоренко
+        </div>
+        <div class="avatar-chip">
+          <div class="mini-av" style="background:linear-gradient(135deg,#4a1d96,#7c3aed);">ІК</div>
+          Іваненко
+        </div>
+
+        <div class="filter-sep"></div>
+
+        <span class="filter-label">Пріоритет:</span>
+        <div class="filter-pill active">Всі</div>
+        <div class="filter-pill">Критичний</div>
+        <div class="filter-pill">Високий</div>
+        <div class="filter-pill">Середній</div>
+
+        <div class="filter-sep"></div>
+
+        <span class="filter-label">Термін:</span>
+        <div class="filter-pill">06.05 — 13.05</div>
+
+        <div class="filter-spacer"></div>
+        <button class="toolbar-btn">⊞ Вигляд ▾</button>
+        <button class="toolbar-btn">⬆ Експорт</button>
+      </div>
+
+      <!-- Board -->
+      <div class="board">
+
+        <!-- Column: Нові -->
+        <div class="kanban-col col-new">
+          <div class="col-header">
+            <div class="col-dot new"></div>
+            <div class="col-title">Нові</div>
+            <div class="col-badge">4</div>
+            <div class="col-spacer"></div>
+            <button class="col-add" title="Додати завдання">+</button>
+          </div>
+          <div class="col-scroll">
+
+            <div class="card priority-critical">
+              <div class="card-top">
+                <span class="card-id">#041</span>
+                <div class="card-title">Провести перевірку боєкомплекту 3 мехроти після повернення з позицій</div>
+              </div>
+              <div class="card-labels">
+                <span class="label-tag label-combat">Бойова підготовка</span>
+                <span class="label-tag label-logistics">Логістика</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="priority-badge p-critical">● Критичний</span>
+              </div>
+              <div class="card-footer">
+                <div class="assignee">
+                  <div class="mini-av" style="background:linear-gradient(135deg,#065f46,#16a34a);">ПО</div>
+                  <span class="assignee-name">Петренко О.В.</span>
+                </div>
+                <span class="card-due overdue">07.05</span>
+                <span class="card-attach">📎 2</span>
+              </div>
+            </div>
+
+            <div class="card priority-high">
+              <div class="card-top">
+                <span class="card-id">#042</span>
+                <div class="card-title">Підготувати списки особового складу для ротації взводів</div>
+              </div>
+              <div class="card-labels">
+                <span class="label-tag label-personnel">Особовий склад</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="priority-badge p-high">● Високий</span>
+              </div>
+              <div class="card-footer">
+                <div class="assignee">
+                  <div class="mini-av" style="background:linear-gradient(135deg,#1a3a6b,#2563eb);">МК</div>
+                  <span class="assignee-name">Коваленко М.О.</span>
+                </div>
+                <span class="card-due urgent">09.05</span>
+                <span class="card-attach">📎 1</span>
+              </div>
+            </div>
+
+            <div class="card priority-medium">
+              <div class="card-top">
+                <span class="card-id">#043</span>
+                <div class="card-title">Оновити форми документів особової справи для нових призовників</div>
+              </div>
+              <div class="card-labels">
+                <span class="label-tag label-admin">Адміністрування</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="priority-badge p-medium">● Середній</span>
+              </div>
+              <div class="card-footer">
+                <div class="assignee">
+                  <div class="mini-av" style="background:linear-gradient(135deg,#4a1d96,#7c3aed);">ІК</div>
+                  <span class="assignee-name">Іваненко Р.М.</span>
+                </div>
+                <span class="card-due">14.05</span>
+              </div>
+            </div>
+
+            <div class="card priority-low">
+              <div class="card-top">
+                <span class="card-id">#044</span>
+                <div class="card-title">Скласти графік чергувань на червень 2025</div>
+              </div>
+              <div class="card-labels">
+                <span class="label-tag label-admin">Адміністрування</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="priority-badge p-low">● Низький</span>
+              </div>
+              <div class="card-footer">
+                <div class="assignee">
+                  <div class="mini-av" style="background:linear-gradient(135deg,#1a3a6b,#2563eb);">МК</div>
+                  <span class="assignee-name">Коваленко М.О.</span>
+                </div>
+                <span class="card-due">20.05</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Column: В роботі -->
+        <div class="kanban-col col-active">
+          <div class="col-header">
+            <div class="col-dot active"></div>
+            <div class="col-title">В роботі</div>
+            <div class="col-badge" style="background:rgba(59,130,246,0.15);color:var(--accent-blue);">3</div>
+            <div class="col-spacer"></div>
+            <button class="col-add">+</button>
+          </div>
+          <div class="col-scroll">
+
+            <!-- SELECTED / EXPANDED CARD -->
+            <div class="card priority-critical selected">
+              <div class="card-top">
+                <span class="card-id">#038</span>
+                <div class="card-title expanded">Підготовка зведення особового складу за травень 2025 до штабу бригади</div>
+              </div>
+              <div class="card-labels">
+                <span class="label-tag label-personnel">Особовий склад</span>
+                <span class="label-tag label-admin">Адміністрування</span>
+              </div>
+              <div class="card-desc">
+                Необхідно зібрати зведені дані про наявність, втрати, поповнення та зміни статусу за травень. Форма 3/А. Строк здачі до 08.05.2025 до 18:00. Погодити з начальником штабу до подачі.
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="priority-badge p-critical">● Критичний</span>
+              </div>
+              <div class="card-footer">
+                <div class="assignee">
+                  <div class="mini-av" style="background:linear-gradient(135deg,#7c2d12,#ea580c);">СМ</div>
+                  <span class="assignee-name">Сидоренко В.П.</span>
+                </div>
+                <span class="card-due overdue">08.05</span>
+                <span class="card-attach">📎 3</span>
+              </div>
+              <div class="card-meta">
+                <div class="card-meta-item">📅 Створено: 01.05.2025</div>
+                <div class="card-meta-item">⏱ 6 год витрачено</div>
+                <div class="card-meta-item">💬 4 коментарі</div>
+              </div>
+            </div>
+
+            <div class="card priority-high">
+              <div class="card-top">
+                <span class="card-id">#039</span>
+                <div class="card-title">Організація медогляду перед виходом на бойове чергування</div>
+              </div>
+              <div class="card-labels">
+                <span class="label-tag label-medical">Медична</span>
+                <span class="label-tag label-personnel">Особовий склад</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="priority-badge p-high">● Високий</span>
+              </div>
+              <div class="card-footer">
+                <div class="assignee">
+                  <div class="mini-av" style="background:linear-gradient(135deg,#065f46,#16a34a);">ПО</div>
+                  <span class="assignee-name">Петренко О.В.</span>
+                </div>
+                <span class="card-due urgent">07.05</span>
+                <span class="card-attach">📎 1</span>
+              </div>
+            </div>
+
+            <div class="card priority-medium">
+              <div class="card-top">
+                <span class="card-id">#040</span>
+                <div class="card-title">Оновлення схем зв'язку та позивних у журналі</div>
+              </div>
+              <div class="card-labels">
+                <span class="label-tag label-comms">Зв'язок</span>
+                <span class="label-tag label-intel">Розвідка</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="priority-badge p-medium">● Середній</span>
+              </div>
+              <div class="card-footer">
+                <div class="assignee">
+                  <div class="mini-av" style="background:linear-gradient(135deg,#1a3a6b,#2563eb);">МК</div>
+                  <span class="assignee-name">Коваленко М.О.</span>
+                </div>
+                <span class="card-due">10.05</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Column: На перевірці -->
+        <div class="kanban-col col-review">
+          <div class="col-header">
+            <div class="col-dot review"></div>
+            <div class="col-title">На перевірці</div>
+            <div class="col-badge" style="background:rgba(217,119,6,0.12);color:#fbbf24;">3</div>
+            <div class="col-spacer"></div>
+            <button class="col-add">+</button>
+          </div>
+          <div class="col-scroll">
+
+            <div class="card priority-high">
+              <div class="card-top">
+                <span class="card-id">#035</span>
+                <div class="card-title">Звіт щодо некомплекту: подання до кадрового відділу бригади</div>
+              </div>
+              <div class="card-labels">
+                <span class="label-tag label-personnel">Особовий склад</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="priority-badge p-high">● Високий</span>
+              </div>
+              <div class="card-footer">
+                <div class="assignee">
+                  <div class="mini-av" style="background:linear-gradient(135deg,#4a1d96,#7c3aed);">ІК</div>
+                  <span class="assignee-name">Іваненко Р.М.</span>
+                </div>
+                <span class="card-due">06.05</span>
+                <span class="card-attach">📎 5</span>
+              </div>
+            </div>
+
+            <div class="card priority-medium">
+              <div class="card-top">
+                <span class="card-id">#036</span>
+                <div class="card-title">Перевірка записів у журналі бойового чергування за квітень</div>
+              </div>
+              <div class="card-labels">
+                <span class="label-tag label-combat">Бойова підготовка</span>
+                <span class="label-tag label-admin">Адміністрування</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="priority-badge p-medium">● Середній</span>
+              </div>
+              <div class="card-footer">
+                <div class="assignee">
+                  <div class="mini-av" style="background:linear-gradient(135deg,#7c2d12,#ea580c);">СМ</div>
+                  <span class="assignee-name">Сидоренко В.П.</span>
+                </div>
+                <span class="card-due">05.05</span>
+              </div>
+            </div>
+
+            <div class="card priority-low">
+              <div class="card-top">
+                <span class="card-id">#037</span>
+                <div class="card-title">Узгодження відпусток з командирами підрозділів на травень</div>
+              </div>
+              <div class="card-labels">
+                <span class="label-tag label-personnel">Особовий склад</span>
+                <span class="label-tag label-admin">Адміністрування</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="priority-badge p-low">● Низький</span>
+              </div>
+              <div class="card-footer">
+                <div class="assignee">
+                  <div class="mini-av" style="background:linear-gradient(135deg,#1a3a6b,#2563eb);">МК</div>
+                  <span class="assignee-name">Коваленко М.О.</span>
+                </div>
+                <span class="card-due">07.05</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Column: Виконано -->
+        <div class="kanban-col col-done">
+          <div class="col-header">
+            <div class="col-dot done"></div>
+            <div class="col-title">Виконано</div>
+            <div class="col-badge" style="background:rgba(22,163,74,0.12);color:#4ade80;">5</div>
+            <div class="col-spacer"></div>
+            <button class="col-add">+</button>
+          </div>
+          <div class="col-scroll">
+
+            <div class="card priority-critical" style="opacity:0.65;">
+              <div class="card-top">
+                <span class="card-id">#030</span>
+                <div class="card-title" style="text-decoration:line-through;color:var(--text-muted);">Подання списку на нагороди до штабу бригади</div>
+              </div>
+              <div class="card-labels">
+                <span class="label-tag label-personnel">Особовий склад</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="priority-badge p-critical">● Критичний</span>
+                <span style="font-size:11px;color:#4ade80;">✓ Виконано 02.05</span>
+              </div>
+              <div class="card-footer">
+                <div class="assignee">
+                  <div class="mini-av" style="background:linear-gradient(135deg,#065f46,#16a34a);">ПО</div>
+                  <span class="assignee-name">Петренко О.В.</span>
+                </div>
+                <span class="card-due" style="color:var(--text-muted);">30.04</span>
+                <span class="card-attach">📎 7</span>
+              </div>
+            </div>
+
+            <div class="card priority-high" style="opacity:0.65;">
+              <div class="card-top">
+                <span class="card-id">#031</span>
+                <div class="card-title" style="text-decoration:line-through;color:var(--text-muted);">Проведення інструктажу з безпеки для нових контрактників</div>
+              </div>
+              <div class="card-labels">
+                <span class="label-tag label-training">Навчання</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="priority-badge p-high">● Високий</span>
+                <span style="font-size:11px;color:#4ade80;">✓ Виконано 03.05</span>
+              </div>
+              <div class="card-footer">
+                <div class="assignee">
+                  <div class="mini-av" style="background:linear-gradient(135deg,#1a3a6b,#2563eb);">МК</div>
+                  <span class="assignee-name">Коваленко М.О.</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Column: Скасовано -->
+        <div class="kanban-col col-cancel">
+          <div class="col-header">
+            <div class="col-dot cancel"></div>
+            <div class="col-title">Скасовано</div>
+            <div class="col-badge">1</div>
+            <div class="col-spacer"></div>
+            <button class="col-add">+</button>
+          </div>
+          <div class="col-scroll">
+
+            <div class="card priority-medium" style="opacity:0.4;">
+              <div class="card-top">
+                <span class="card-id">#028</span>
+                <div class="card-title" style="color:var(--text-muted);">Організація польових навчань 1 взводу (перенесено)</div>
+              </div>
+              <div class="card-labels">
+                <span class="label-tag label-training">Навчання</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="priority-badge p-medium">● Середній</span>
+                <span style="font-size:11px;color:var(--text-muted);">✗ Скасовано 01.05</span>
+              </div>
+              <div class="card-footer">
+                <div class="assignee">
+                  <div class="mini-av" style="background:linear-gradient(135deg,#7c2d12,#ea580c);opacity:0.5;">СМ</div>
+                  <span class="assignee-name">Сидоренко В.П.</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div><!-- /board -->
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+</body>
+</html>

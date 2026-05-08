@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Статус-календар — ВІС-КОМАНДИР</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     DESIGN TOKENS
+  ============================================================ */
+  :root {
+    --bg:            #0f1117;
+    --surface:       #1a1f2e;
+    --surface-2:     #212638;
+    --sidebar:       #12161f;
+    --accent-green:  #4a7c59;
+    --accent-blue:   #2563eb;
+    --text-primary:  #e2e8f0;
+    --text-secondary:#94a3b8;
+    --border:        #2d3748;
+    --border-light:  #374151;
+
+    /* Status colors */
+    --s-available:   #16a34a;
+    --s-mission:     #2563eb;
+    --s-leave:       #ca8a04;
+    --s-detached:    #ea580c;
+    --s-hospital:    #dc2626;
+    --s-attached:    #9333ea;
+    --s-training:    #0891b2;
+    --s-reserve:     #374151;
+    --s-rotation:    #7c3aed;
+    --s-recovery:    #0d9488;
+
+    --cell-w: 30px;
+    --cell-h: 28px;
+    --name-col: 200px;
+    --panel-w: 360px;
+    --sidebar-w: 240px;
+    --topbar-h: 56px;
+  }
+
+  /* ============================================================
+     RESET & BASE
+  ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text-primary);
+    overflow: hidden;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* ============================================================
+     LAYOUT SHELL
+  ============================================================ */
+  .shell {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ============================================================
+     SIDEBAR
+  ============================================================ */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+  }
+
+  .sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo svg {
+    flex-shrink: 0;
+  }
+
+  .logo-text {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #c8d6e5;
+    line-height: 1.2;
+  }
+  .logo-sub {
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 12px 0;
+    overflow-y: auto;
+  }
+
+  .nav-section-label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    padding: 8px 16px 4px;
+    opacity: 0.6;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    color: var(--text-secondary);
+    position: relative;
+  }
+
+  .nav-item:hover {
+    background: rgba(255,255,255,0.04);
+    color: var(--text-primary);
+  }
+
+  .nav-item.active {
+    background: rgba(37,99,235,0.15);
+    color: #60a5fa;
+    border-right: 2px solid #2563eb;
+  }
+
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #2563eb;
+  }
+
+  .nav-icon {
+    font-size: 15px;
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .nav-label {
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .sidebar-user {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1e4d6b, #2563eb);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+  }
+
+  .user-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .user-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .user-role {
+    font-size: 10px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .logout-btn {
+    cursor: pointer;
+    color: var(--text-secondary);
+    opacity: 0.6;
+    transition: opacity 0.15s;
+    flex-shrink: 0;
+  }
+  .logout-btn:hover { opacity: 1; }
+
+  /* ============================================================
+     MAIN AREA
+  ============================================================ */
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ============================================================
+     TOP BAR
+  ============================================================ */
+  .topbar {
+    height: var(--topbar-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .topbar-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .topbar-divider {
+    width: 1px;
+    height: 24px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  /* Month nav */
+  .month-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .nav-arrow {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border);
+    background: transparent;
+    border-radius: 6px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .nav-arrow:hover {
+    background: var(--surface-2);
+    color: var(--text-primary);
+    border-color: var(--border-light);
+  }
+
+  .month-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    min-width: 110px;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+
+  .today-btn {
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    background: transparent;
+    border-radius: 6px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .today-btn:hover {
+    background: var(--surface-2);
+    color: var(--text-primary);
+    border-color: var(--border-light);
+  }
+
+  /* View switcher */
+  .view-tabs {
+    display: flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .view-tab {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: background 0.15s, color 0.15s;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+  }
+  .view-tab.active {
+    background: var(--surface-2);
+    color: var(--text-primary);
+  }
+  .view-tab:hover:not(.active) {
+    color: var(--text-primary);
+  }
+
+  .topbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .export-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .export-btn:hover {
+    background: var(--surface-2);
+    color: var(--text-primary);
+    border-color: var(--border-light);
+  }
+
+  /* ============================================================
+     FILTER BAR
+  ============================================================ */
+  .filter-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .filter-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .filter-select {
+    height: 28px;
+    padding: 0 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text-primary);
+    font-size: 11px;
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+  }
+  .filter-select:focus { border-color: var(--accent-blue); }
+
+  .status-chips {
+    display: flex;
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .chip.active {
+    border-color: currentColor;
+    opacity: 1;
+  }
+
+  .chip:not(.active) {
+    opacity: 0.45;
+  }
+
+  .chip-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .chip-available  { color: var(--s-available); background: rgba(22,163,74,0.1); }
+  .chip-mission    { color: var(--s-mission);   background: rgba(37,99,235,0.1); }
+  .chip-leave      { color: var(--s-leave);     background: rgba(202,138,4,0.1); }
+  .chip-hospital   { color: var(--s-hospital);  background: rgba(220,38,38,0.1); }
+
+  .filter-search {
+    margin-left: auto;
+    height: 28px;
+    padding: 0 10px 0 30px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text-primary);
+    font-size: 11px;
+    font-family: inherit;
+    outline: none;
+    width: 160px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 9px center;
+  }
+  .filter-search::placeholder { color: var(--text-secondary); opacity: 0.6; }
+  .filter-search:focus { border-color: var(--accent-blue); }
+
+  /* ============================================================
+     CONTENT WRAPPER (scroll container for everything below topbar)
+  ============================================================ */
+  .content-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ============================================================
+     STATS ROW
+  ============================================================ */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .stat-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .stat-body {}
+  .stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .trend {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .trend.up   { color: #4ade80; background: rgba(74,222,128,0.12); }
+  .trend.down { color: #f87171; background: rgba(248,113,113,0.12); }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-secondary);
+    margin-top: 3px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  /* ============================================================
+     LEGEND ROW
+  ============================================================ */
+  .legend-row {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 7px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .legend-name {
+    font-size: 10px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .legend-hint {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--text-secondary);
+    opacity: 0.5;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* ============================================================
+     CALENDAR SECTION
+  ============================================================ */
+  .calendar-section {
+    flex: 1;
+    overflow: auto;
+    position: relative;
+    background: var(--bg);
+  }
+
+  .calendar-wrapper {
+    min-width: max-content;
+    padding: 0 0 16px;
+  }
+
+  /* Sticky header row */
+  .cal-header {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cal-name-col {
+    width: var(--name-col);
+    min-width: var(--name-col);
+    flex-shrink: 0;
+    position: sticky;
+    left: 0;
+    background: inherit;
+    z-index: 31;
+    border-right: 1px solid var(--border);
+  }
+
+  .cal-header .cal-name-col {
+    display: flex;
+    align-items: center;
+    padding: 6px 12px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--surface);
+  }
+
+  .cal-days-header {
+    display: flex;
+    background: var(--surface);
+  }
+
+  .day-head {
+    width: var(--cell-w);
+    min-width: var(--cell-w);
+    text-align: center;
+    padding: 4px 0;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+
+  .day-head:hover { background: rgba(255,255,255,0.04); }
+
+  .day-num {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    line-height: 1;
+  }
+
+  .day-name {
+    font-size: 8px;
+    color: var(--text-secondary);
+    opacity: 0.5;
+    line-height: 1;
+    margin-top: 2px;
+    letter-spacing: 0.04em;
+  }
+
+  .day-head.weekend .day-num,
+  .day-head.weekend .day-name {
+    opacity: 0.5;
+  }
+
+  .day-head.today .day-num {
+    color: #60a5fa;
+    background: rgba(37,99,235,0.2);
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+  }
+
+  .day-head.highlighted {
+    background: rgba(37,99,235,0.06);
+  }
+
+  /* Group header row */
+  .group-header-row {
+    display: flex;
+    align-items: stretch;
+    background: #111520;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+    position: sticky;
+    left: 0;
+    min-width: 100%;
+  }
+  .group-header-row:hover { background: #161b29; }
+
+  .group-header-inner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    width: var(--name-col);
+    min-width: var(--name-col);
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+  }
+
+  .group-chevron {
+    font-size: 10px;
+    color: var(--text-secondary);
+    transition: transform 0.2s;
+    display: inline-block;
+  }
+  .group-header-row.collapsed .group-chevron {
+    transform: rotate(-90deg);
+  }
+
+  .group-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #c8d6e5;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .group-count {
+    font-size: 10px;
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
+  .group-summary {
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .gs-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    color: var(--text-secondary);
+  }
+
+  .gs-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* Person row */
+  .person-row {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid rgba(45,55,72,0.5);
+    transition: background 0.1s;
+  }
+  .person-row:hover { background: rgba(255,255,255,0.015); }
+
+  .person-cell {
+    width: var(--name-col);
+    min-width: var(--name-col);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    position: sticky;
+    left: 0;
+    background: var(--bg);
+    z-index: 10;
+    border-right: 1px solid var(--border);
+    height: calc(var(--cell-h) + 8px);
+    flex-shrink: 0;
+    transition: background 0.1s;
+  }
+  .person-row:hover .person-cell { background: #141824; }
+
+  .person-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 8px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+  }
+
+  .person-name {
+    font-size: 11px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+  }
+
+  /* Day cells row */
+  .day-cells {
+    display: flex;
+    padding: 4px 0;
+    align-items: center;
+  }
+
+  /* Calendar cell */
+  .cal-cell {
+    width: var(--cell-w);
+    min-width: var(--cell-w);
+    height: var(--cell-h);
+    border-radius: 3px;
+    margin: 0 1px;
+    cursor: pointer;
+    transition: filter 0.12s, transform 0.12s;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .cal-cell:hover {
+    filter: brightness(1.35);
+    transform: scale(1.1);
+    z-index: 5;
+  }
+
+  .cal-cell.col-highlighted::after {
+    content: '';
+    position: absolute;
+    inset: -100vh 0;
+    background: rgba(37,99,235,0.06);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* Status color classes */
+  .s-available  { background-color: var(--s-available); }
+  .s-mission    { background-color: var(--s-mission); }
+  .s-leave      { background-color: var(--s-leave); }
+  .s-detached   { background-color: var(--s-detached); }
+  .s-hospital   { background-color: var(--s-hospital); }
+  .s-attached   { background-color: var(--s-attached); }
+  .s-training   { background-color: var(--s-training); }
+  .s-reserve    { background-color: var(--s-reserve); }
+  .s-rotation   { background-color: var(--s-rotation); }
+  .s-recovery   { background-color: var(--s-recovery); }
+
+  /* Weekend overlay on cells */
+  .cal-cell.weekend-cell { opacity: 0.7; }
+
+  /* Tooltip */
+  .cal-cell::before {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0d1117;
+    border: 1px solid var(--border-light);
+    color: var(--text-primary);
+    font-size: 10px;
+    font-weight: 500;
+    white-space: nowrap;
+    padding: 4px 8px;
+    border-radius: 4px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 50;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .cal-cell:hover::before { opacity: 1; }
+
+  /* ============================================================
+     ANALYTICS SECTION
+  ============================================================ */
+  .analytics-section {
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+    padding: 16px 20px;
+  }
+
+  .analytics-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .analytics-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .analytics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
+    gap: 12px;
+  }
+
+  .analytics-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  .ac-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+
+  /* Bar chart (availability by unit) */
+  .bar-chart-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bc-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bc-label {
+    width: 60px;
+    font-size: 10px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  .bc-track {
+    flex: 1;
+    height: 16px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .bc-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .bc-pct {
+    width: 32px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+
+  /* Stacked bar (status distribution) */
+  .stacked-bar-container {}
+
+  .sb-track {
+    height: 24px;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 10px;
+  }
+
+  .sb-seg {
+    height: 100%;
+    transition: filter 0.15s;
+  }
+  .sb-seg:hover { filter: brightness(1.2); }
+
+  .sb-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  .sb-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    color: var(--text-secondary);
+  }
+
+  .sb-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* Top missions list */
+  .top-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .top-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .top-rank {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .rank-1 { background: rgba(251,191,36,0.2); color: #fbbf24; }
+  .rank-2 { background: rgba(148,163,184,0.15); color: #94a3b8; }
+  .rank-3 { background: rgba(180,122,74,0.2); color: #b47a4a; }
+  .rank-4, .rank-5 { background: rgba(255,255,255,0.05); color: var(--text-secondary); }
+
+  .top-name {
+    flex: 1;
+    font-size: 11px;
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .top-days-bar {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .top-days-fill {
+    height: 100%;
+    background: var(--s-mission);
+    border-radius: 3px;
+  }
+
+  .top-days-num {
+    width: 36px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #60a5fa;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ============================================================
+     RIGHT DETAIL PANEL
+  ============================================================ */
+  .detail-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: var(--panel-w);
+    height: 100vh;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: -8px 0 32px rgba(0,0,0,0.4);
+  }
+
+  .detail-panel.open {
+    transform: translateX(0);
+  }
+
+  .panel-header {
+    padding: 16px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .panel-date {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .panel-weekday {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+    font-weight: 400;
+  }
+
+  .panel-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.15s;
+    font-family: inherit;
+    flex-shrink: 0;
+  }
+  .panel-close:hover {
+    background: var(--surface-2);
+    color: var(--text-primary);
+    border-color: var(--border-light);
+  }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px;
+  }
+
+  .panel-section-title {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    opacity: 0.7;
+  }
+
+  /* Panel bar chart */
+  .panel-bar-chart {
+    display: flex;
+    height: 32px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+    gap: 1px;
+  }
+
+  .pbc-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.85);
+    transition: filter 0.15s;
+    cursor: default;
+    min-width: 20px;
+    overflow: hidden;
+  }
+  .pbc-seg:hover { filter: brightness(1.2); }
+
+  .panel-status-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .pss-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    border: 1px solid transparent;
+  }
+
+  .pss-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Personnel list in panel */
+  .panel-personnel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .panel-person-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: 5px;
+    transition: background 0.12s;
+  }
+  .panel-person-row:hover { background: rgba(255,255,255,0.04); }
+
+  .pp-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .pp-info { flex: 1; min-width: 0; }
+
+  .pp-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pp-unit {
+    font-size: 9px;
+    color: var(--text-secondary);
+    opacity: 0.7;
+  }
+
+  .pp-status {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .panel-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .panel-footer-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 36px;
+    background: rgba(37,99,235,0.15);
+    border: 1px solid rgba(37,99,235,0.35);
+    border-radius: 6px;
+    color: #60a5fa;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+    text-decoration: none;
+  }
+  .panel-footer-btn:hover {
+    background: rgba(37,99,235,0.25);
+    border-color: rgba(37,99,235,0.55);
+    color: #93c5fd;
+  }
+
+  /* ============================================================
+     SCROLLBAR STYLING
+  ============================================================ */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
+
+  /* ============================================================
+     COLUMN HIGHLIGHT OVERLAY
+  ============================================================ */
+  .col-hl {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: var(--cell-w);
+    background: rgba(37,99,235,0.07);
+    pointer-events: none;
+    transition: left 0.1s;
+    z-index: 1;
+    display: none;
+  }
+  .col-hl.visible { display: block; }
+
+  /* ============================================================
+     UTILITY
+  ============================================================ */
+  .badge-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .separator {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    margin: 10px 0;
+  }
+
+  .mb-8 { margin-bottom: 8px; }
+  .mb-12 { margin-bottom: 12px; }
+  .mb-16 { margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ===========================
+       SIDEBAR
+  =========================== -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 2L4 7V17C4 23.627 9.373 29.627 16 31C22.627 29.627 28 23.627 28 17V7L16 2Z" fill="#1a2540" stroke="#2563eb" stroke-width="1.5"/>
+        <path d="M16 7L9 10V16.5C9 20.642 12.134 24.5 16 25.5C19.866 24.5 23 20.642 23 16.5V10L16 7Z" fill="#2563eb" fill-opacity="0.18"/>
+        <path d="M13 16L15.5 18.5L20 13.5" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 5.5L5.5 10V17.5C5.5 23.3 10.3 28.5 16 30C21.7 28.5 26.5 23.3 26.5 17.5V10L16 5.5Z" stroke="#2563eb" stroke-width="0.75" opacity="0.4"/>
+      </svg>
+      <div>
+        <div class="logo-text">ВІС-КОМАНДИР</div>
+        <div class="logo-sub">Система управління</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Управління</div>
+      <a class="nav-item" href="personnel-management.html">
+        <span class="nav-icon">👤</span>
+        <span class="nav-label">Особовий склад</span>
+      </a>
+      <a class="nav-item" href="staffing.html">
+        <span class="nav-icon">🗂️</span>
+        <span class="nav-label">Штатний розпис</span>
+      </a>
+      <div class="nav-section-label" style="margin-top:8px;">Оперативний облік</div>
+      <a class="nav-item" href="kanban.html">
+        <span class="nav-icon">✅</span>
+        <span class="nav-label">Завдання</span>
+      </a>
+      <a class="nav-item" href="daily-status.html">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Добовий стан</span>
+      </a>
+      <a class="nav-item active" href="calendar-analytics.html">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Статус-календар</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">МК</div>
+      <div class="user-info">
+        <div class="user-name">Майор Коваленко</div>
+        <div class="user-role">Командир батальйону</div>
+      </div>
+      <div class="logout-btn" title="Вийти">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===========================
+       MAIN CONTENT
+  =========================== -->
+  <div class="main">
+
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="topbar-title">Статус-календар особового складу</div>
+      <div class="topbar-divider"></div>
+
+      <div class="month-nav">
+        <button class="nav-arrow" onclick="changeMonth(-1)">&#9664;</button>
+        <div class="month-label" id="monthLabel">Квітень 2025</div>
+        <button class="nav-arrow" onclick="changeMonth(1)">&#9654;</button>
+      </div>
+      <button class="today-btn" onclick="goToToday()">Сьогодні</button>
+      <div class="topbar-divider"></div>
+
+      <div class="view-tabs">
+        <button class="view-tab active" onclick="switchView(this,'month')">Місяць</button>
+        <button class="view-tab" onclick="switchView(this,'quarter')">Квартал</button>
+        <button class="view-tab" onclick="switchView(this,'year')">Рік</button>
+      </div>
+
+      <div class="topbar-right">
+        <button class="export-btn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          CSV / PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <span class="filter-label">Підрозділ:</span>
+      <select class="filter-select">
+        <option>Всі підрозділи</option>
+        <option>ШТАБ</option>
+        <option>1 РОТА</option>
+        <option>2 РОТА</option>
+        <option>3 РОТА</option>
+      </select>
+
+      <span class="filter-label" style="margin-left:8px;">Статус:</span>
+      <div class="status-chips">
+        <div class="chip chip-available active"><span class="chip-dot" style="background:var(--s-available)"></span>Наявний</div>
+        <div class="chip chip-mission active"><span class="chip-dot" style="background:var(--s-mission)"></span>Місія</div>
+        <div class="chip chip-leave active"><span class="chip-dot" style="background:var(--s-leave)"></span>Відпустка</div>
+        <div class="chip chip-hospital active"><span class="chip-dot" style="background:var(--s-hospital)"></span>Шпиталь</div>
+      </div>
+
+      <input type="text" class="filter-search" placeholder="Пошук по прізвищу...">
+    </div>
+
+    <!-- Content area (scrollable) -->
+    <div class="content-wrapper" id="contentWrapper">
+
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon">📊</div>
+          <div class="stat-body">
+            <div class="stat-value">78% <span class="trend up">+2.3%</span></div>
+            <div class="stat-label">Середня наявність</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⚔️</div>
+          <div class="stat-body">
+            <div class="stat-value">892</div>
+            <div class="stat-label">Бойових місій (людино-днів)</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏖️</div>
+          <div class="stat-body">
+            <div class="stat-value">312 <span class="trend down">-8</span></div>
+            <div class="stat-label">Відпусток (людино-днів)</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏥</div>
+          <div class="stat-body">
+            <div class="stat-value">45</div>
+            <div class="stat-label">Шпиталізацій (людино-днів)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legend Row -->
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--s-available)"></div><span class="legend-name">Наявний</span></div>
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--s-mission)"></div><span class="legend-name">Бойова місія</span></div>
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--s-leave)"></div><span class="legend-name">Відпустка</span></div>
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--s-detached)"></div><span class="legend-name">Відрядження</span></div>
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--s-hospital)"></div><span class="legend-name">Шпиталь</span></div>
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--s-attached)"></div><span class="legend-name">Прикомандирований</span></div>
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--s-training)"></div><span class="legend-name">Навчання</span></div>
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--s-reserve)"></div><span class="legend-name">Резерв</span></div>
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--s-rotation)"></div><span class="legend-name">Ротація</span></div>
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--s-recovery)"></div><span class="legend-name">Відновлення</span></div>
+        <div class="legend-hint">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          Натисніть на клітинку для деталей
+        </div>
+      </div>
+
+      <!-- CALENDAR + ANALYTICS SCROLL ZONE -->
+      <div style="flex:1;overflow:auto;" id="mainScrollZone">
+
+        <!-- Calendar Section -->
+        <div class="calendar-section" id="calendarSection" style="overflow:visible;height:auto;">
+          <div class="calendar-wrapper" id="calendarWrapper">
+            <!-- Dynamically generated by JS -->
+          </div>
+        </div>
+
+        <!-- Analytics Section -->
+        <div class="analytics-section">
+          <div class="analytics-title-row">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span class="analytics-title">Аналітика за квітень 2025</span>
+          </div>
+          <div class="analytics-grid">
+
+            <!-- Panel A: Availability by unit -->
+            <div class="analytics-card">
+              <div class="ac-title">Наявність по підрозділах</div>
+              <div class="bar-chart-row">
+                <div class="bc-row">
+                  <div class="bc-label">Штаб</div>
+                  <div class="bc-track"><div class="bc-fill" style="width:82%;background:linear-gradient(90deg,#16a34a,#4ade80);"></div></div>
+                  <div class="bc-pct">82%</div>
+                </div>
+                <div class="bc-row">
+                  <div class="bc-label">1 Рота</div>
+                  <div class="bc-track"><div class="bc-fill" style="width:76%;background:linear-gradient(90deg,#16a34a,#4ade80);"></div></div>
+                  <div class="bc-pct">76%</div>
+                </div>
+                <div class="bc-row">
+                  <div class="bc-label">2 Рота</div>
+                  <div class="bc-track"><div class="bc-fill" style="width:79%;background:linear-gradient(90deg,#16a34a,#4ade80);"></div></div>
+                  <div class="bc-pct">79%</div>
+                </div>
+                <div class="bc-row">
+                  <div class="bc-label">3 Рота</div>
+                  <div class="bc-track"><div class="bc-fill" style="width:71%;background:linear-gradient(90deg,#ca8a04,#fbbf24);"></div></div>
+                  <div class="bc-pct">71%</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel B: Status distribution stacked bar -->
+            <div class="analytics-card">
+              <div class="ac-title">Розподіл за статусами (людино-дні)</div>
+              <div class="stacked-bar-container">
+                <div class="sb-track">
+                  <div class="sb-seg" style="width:58%;background:var(--s-available);" title="Наявний: 2856"></div>
+                  <div class="sb-seg" style="width:18%;background:var(--s-mission);" title="Місія: 892"></div>
+                  <div class="sb-seg" style="width:7%;background:var(--s-leave);" title="Відпустка: 312"></div>
+                  <div class="sb-seg" style="width:5%;background:var(--s-detached);" title="Відрядження: 248"></div>
+                  <div class="sb-seg" style="width:3%;background:var(--s-training);" title="Навчання: 160"></div>
+                  <div class="sb-seg" style="width:4%;background:var(--s-reserve);" title="Резерв: 190"></div>
+                  <div class="sb-seg" style="width:2%;background:var(--s-hospital);" title="Шпиталь: 45"></div>
+                  <div class="sb-seg" style="width:1%;background:var(--s-attached);" title="Прикоманд.: 38"></div>
+                  <div class="sb-seg" style="width:1%;background:var(--s-rotation);" title="Ротація: 34"></div>
+                  <div class="sb-seg" style="width:1%;background:var(--s-recovery);" title="Відновлення: 28"></div>
+                </div>
+                <div class="sb-legend">
+                  <div class="sb-legend-item"><div class="sb-dot" style="background:var(--s-available)"></div>Наявний 2 856</div>
+                  <div class="sb-legend-item"><div class="sb-dot" style="background:var(--s-mission)"></div>Місія 892</div>
+                  <div class="sb-legend-item"><div class="sb-dot" style="background:var(--s-leave)"></div>Відпустка 312</div>
+                  <div class="sb-legend-item"><div class="sb-dot" style="background:var(--s-detached)"></div>Відрядж. 248</div>
+                  <div class="sb-legend-item"><div class="sb-dot" style="background:var(--s-training)"></div>Навчання 160</div>
+                  <div class="sb-legend-item"><div class="sb-dot" style="background:var(--s-reserve)"></div>Резерв 190</div>
+                  <div class="sb-legend-item"><div class="sb-dot" style="background:var(--s-hospital)"></div>Шпиталь 45</div>
+                  <div class="sb-legend-item"><div class="sb-dot" style="background:var(--s-rotation)"></div>Ротація 34</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel C: Top by missions -->
+            <div class="analytics-card">
+              <div class="ac-title">Топ бійців за бойовими місіями</div>
+              <div class="top-list">
+                <div class="top-item">
+                  <div class="top-rank rank-1">1</div>
+                  <div class="top-name">Мельниченко В.О.</div>
+                  <div class="top-days-bar"><div class="top-days-fill" style="width:100%"></div></div>
+                  <div class="top-days-num">22 дн.</div>
+                </div>
+                <div class="top-item">
+                  <div class="top-rank rank-2">2</div>
+                  <div class="top-name">Бондаренко І.М.</div>
+                  <div class="top-days-bar"><div class="top-days-fill" style="width:86%"></div></div>
+                  <div class="top-days-num">19 дн.</div>
+                </div>
+                <div class="top-item">
+                  <div class="top-rank rank-3">3</div>
+                  <div class="top-name">Гриценко А.В.</div>
+                  <div class="top-days-bar"><div class="top-days-fill" style="width:77%"></div></div>
+                  <div class="top-days-num">17 дн.</div>
+                </div>
+                <div class="top-item">
+                  <div class="top-rank rank-4">4</div>
+                  <div class="top-name">Ткаченко О.Д.</div>
+                  <div class="top-days-bar"><div class="top-days-fill" style="width:68%"></div></div>
+                  <div class="top-days-num">15 дн.</div>
+                </div>
+                <div class="top-item">
+                  <div class="top-rank rank-5">5</div>
+                  <div class="top-name">Коломієць С.П.</div>
+                  <div class="top-days-bar"><div class="top-days-fill" style="width:59%"></div></div>
+                  <div class="top-days-num">13 дн.</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div><!-- end mainScrollZone -->
+    </div><!-- end content-wrapper -->
+  </div><!-- end .main -->
+</div><!-- end .shell -->
+
+<!-- ===========================
+     DETAIL PANEL
+=========================== -->
+<div class="detail-panel" id="detailPanel">
+  <div class="panel-header">
+    <div>
+      <div class="panel-date">15 квітня 2025</div>
+      <div class="panel-weekday">вівторок — день 15</div>
+    </div>
+    <button class="panel-close" onclick="closePanel()">&#10005;</button>
+  </div>
+
+  <div class="panel-body">
+    <!-- Bar chart breakdown -->
+    <div class="panel-section-title mb-8">Стан особового складу за день</div>
+    <div class="panel-bar-chart">
+      <div class="pbc-seg" style="width:79%;background:var(--s-available);" title="Наявний">198</div>
+      <div class="pbc-seg" style="width:8%;background:var(--s-mission);" title="Місія">21</div>
+      <div class="pbc-seg" style="width:6%;background:var(--s-leave);" title="Відпустка">14</div>
+      <div class="pbc-seg" style="width:2%;background:var(--s-detached);" title="Відрядження">6</div>
+      <div class="pbc-seg" style="width:2%;background:var(--s-hospital);" title="Шпиталь">5</div>
+      <div class="pbc-seg" style="width:1%;background:var(--s-attached);" title="Прикоманд.">3</div>
+    </div>
+
+    <div class="panel-status-summary mb-16">
+      <div class="pss-item" style="background:rgba(22,163,74,0.12);color:#4ade80;border-color:rgba(22,163,74,0.3);">
+        <div class="pss-dot" style="background:var(--s-available)"></div>198 наявних
+      </div>
+      <div class="pss-item" style="background:rgba(37,99,235,0.12);color:#60a5fa;border-color:rgba(37,99,235,0.3);">
+        <div class="pss-dot" style="background:var(--s-mission)"></div>21 місія
+      </div>
+      <div class="pss-item" style="background:rgba(202,138,4,0.12);color:#fbbf24;border-color:rgba(202,138,4,0.3);">
+        <div class="pss-dot" style="background:var(--s-leave)"></div>14 відпустка
+      </div>
+      <div class="pss-item" style="background:rgba(234,88,12,0.12);color:#fb923c;border-color:rgba(234,88,12,0.3);">
+        <div class="pss-dot" style="background:var(--s-detached)"></div>6 відрядж.
+      </div>
+      <div class="pss-item" style="background:rgba(220,38,38,0.12);color:#f87171;border-color:rgba(220,38,38,0.3);">
+        <div class="pss-dot" style="background:var(--s-hospital)"></div>5 шпиталь
+      </div>
+      <div class="pss-item" style="background:rgba(147,51,234,0.12);color:#c084fc;border-color:rgba(147,51,234,0.3);">
+        <div class="pss-dot" style="background:var(--s-attached)"></div>3 прикоманд.
+      </div>
+    </div>
+
+    <div class="separator"></div>
+    <div class="panel-section-title mb-8">Особовий склад (вибірка)</div>
+
+    <div class="panel-personnel-list">
+      <div class="panel-person-row">
+        <div class="pp-avatar" style="background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff;">СП</div>
+        <div class="pp-info">
+          <div class="pp-name">Савченко П.В.</div>
+          <div class="pp-unit">ШТАБ</div>
+        </div>
+        <div class="pp-status" style="background:rgba(22,163,74,0.15);color:#4ade80;">Наявний</div>
+      </div>
+      <div class="panel-person-row">
+        <div class="pp-avatar" style="background:linear-gradient(135deg,#1c2a1a,#16a34a);color:#fff;">МВ</div>
+        <div class="pp-info">
+          <div class="pp-name">Мельниченко В.О.</div>
+          <div class="pp-unit">1 РОТА / ВЗВ-1</div>
+        </div>
+        <div class="pp-status" style="background:rgba(37,99,235,0.15);color:#60a5fa;">Бойова місія</div>
+      </div>
+      <div class="panel-person-row">
+        <div class="pp-avatar" style="background:linear-gradient(135deg,#2a1c1c,#dc2626);color:#fff;">ГС</div>
+        <div class="pp-info">
+          <div class="pp-name">Гончаренко С.М.</div>
+          <div class="pp-unit">1 РОТА / ВЗВ-2</div>
+        </div>
+        <div class="pp-status" style="background:rgba(220,38,38,0.15);color:#f87171;">Шпиталь</div>
+      </div>
+      <div class="panel-person-row">
+        <div class="pp-avatar" style="background:linear-gradient(135deg,#2a2012,#ca8a04);color:#fff;">ЛА</div>
+        <div class="pp-info">
+          <div class="pp-name">Литвиненко А.І.</div>
+          <div class="pp-unit">1 РОТА / ВЗВ-2</div>
+        </div>
+        <div class="pp-status" style="background:rgba(202,138,4,0.15);color:#fbbf24;">Відпустка</div>
+      </div>
+      <div class="panel-person-row">
+        <div class="pp-avatar" style="background:linear-gradient(135deg,#1a2030,#4a7c59);color:#fff;">КО</div>
+        <div class="pp-info">
+          <div class="pp-name">Карпенко О.Л.</div>
+          <div class="pp-unit">2 РОТА / ВЗВ-1</div>
+        </div>
+        <div class="pp-status" style="background:rgba(22,163,74,0.15);color:#4ade80;">Наявний</div>
+      </div>
+      <div class="panel-person-row">
+        <div class="pp-avatar" style="background:linear-gradient(135deg,#1f1440,#9333ea);color:#fff;">ПД</div>
+        <div class="pp-info">
+          <div class="pp-name">Петренко Д.В.</div>
+          <div class="pp-unit">ШТАБ</div>
+        </div>
+        <div class="pp-status" style="background:rgba(147,51,234,0.15);color:#c084fc;">Прикоманд.</div>
+      </div>
+      <div class="panel-person-row">
+        <div class="pp-avatar" style="background:linear-gradient(135deg,#1c2a1a,#16a34a);color:#fff;">БІ</div>
+        <div class="pp-info">
+          <div class="pp-name">Бондаренко І.М.</div>
+          <div class="pp-unit">1 РОТА / ВЗВ-1</div>
+        </div>
+        <div class="pp-status" style="background:rgba(37,99,235,0.15);color:#60a5fa;">Бойова місія</div>
+      </div>
+      <div class="panel-person-row">
+        <div class="pp-avatar" style="background:linear-gradient(135deg,#1a2030,#4a7c59);color:#fff;">ЗВ</div>
+        <div class="pp-info">
+          <div class="pp-name">Захаренко В.С.</div>
+          <div class="pp-unit">2 РОТА / ВЗВ-2</div>
+        </div>
+        <div class="pp-status" style="background:rgba(22,163,74,0.15);color:#4ade80;">Наявний</div>
+      </div>
+      <div class="panel-person-row">
+        <div class="pp-avatar" style="background:linear-gradient(135deg,#1a1c2a,#ea580c);color:#fff;">МР</div>
+        <div class="pp-info">
+          <div class="pp-name">Мороз Р.П.</div>
+          <div class="pp-unit">2 РОТА / ВЗВ-1</div>
+        </div>
+        <div class="pp-status" style="background:rgba(234,88,12,0.15);color:#fb923c;">Відрядження</div>
+      </div>
+      <div class="panel-person-row">
+        <div class="pp-avatar" style="background:linear-gradient(135deg,#1c2a1a,#16a34a);color:#fff;">ТА</div>
+        <div class="pp-info">
+          <div class="pp-name">Тимченко А.О.</div>
+          <div class="pp-unit">1 РОТА / ВЗВ-3</div>
+        </div>
+        <div class="pp-status" style="background:rgba(22,163,74,0.15);color:#4ade80;">Наявний</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-footer">
+    <a class="panel-footer-btn" href="daily-status.html">
+      Відкрити добовий стан
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+const DAYS = 30;
+const TODAY_DAY = 15;
+
+// April 2025 starts on Tuesday (index 1, Mon=0)
+// Day of week for day d (1-indexed): (1 + d - 1) % 7  => 0=Mon, 5=Sat, 6=Sun
+// April 1 2025 = Tuesday (index 1)
+function getDayOfWeek(d) {
+  return (1 + d - 1) % 7; // 0=Mon ... 6=Sun
+}
+function isWeekend(d) {
+  const dow = getDayOfWeek(d);
+  return dow === 5 || dow === 6;
+}
+
+const DOW_SHORT = ['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+
+// Status definitions
+const STATUSES = {
+  available:  { cls:'s-available', label:'Наявний',           tip:'Наявний' },
+  mission:    { cls:'s-mission',   label:'Бойова місія',      tip:'Бойова місія' },
+  leave:      { cls:'s-leave',     label:'Відпустка',         tip:'Відпустка' },
+  detached:   { cls:'s-detached',  label:'Відрядження',       tip:'Відрядження' },
+  hospital:   { cls:'s-hospital',  label:'Шпиталь',           tip:'Шпиталь' },
+  attached:   { cls:'s-attached',  label:'Прикомандирований', tip:'Прикомандирований' },
+  training:   { cls:'s-training',  label:'Навчання',          tip:'Навчання' },
+  reserve:    { cls:'s-reserve',   label:'Резерв',            tip:'Резерв' },
+  rotation:   { cls:'s-rotation',  label:'Ротація',           tip:'Ротація' },
+  recovery:   { cls:'s-recovery',  label:'Відновлення',       tip:'Відновлення' },
+};
+
+// Helper: build a 30-day status array with runs
+function makeSchedule(patterns) {
+  // patterns: [{start, end, status}, ...]  (1-indexed days)
+  const arr = [];
+  for (let d = 1; d <= DAYS; d++) {
+    let status = 'available';
+    // weekends default to reserve unless overridden
+    if (isWeekend(d)) status = 'reserve';
+    for (const p of patterns) {
+      if (d >= p.start && d <= p.end) { status = p.s; break; }
+    }
+    arr.push(status);
+  }
+  return arr;
+}
+
+// Avatar color pool
+const AVATAR_COLORS = [
+  ['#1e3a5f','#2563eb'],
+  ['#1c2a1a','#16a34a'],
+  ['#2a1c1c','#dc2626'],
+  ['#2a2012','#ca8a04'],
+  ['#1a2030','#4a7c59'],
+  ['#1f1440','#9333ea'],
+  ['#0a1a1f','#0891b2'],
+  ['#1a1c2a','#ea580c'],
+  ['#1a0a1a','#7c3aed'],
+  ['#0a1f1e','#0d9488'],
+];
+
+function avatarColor(i) {
+  return AVATAR_COLORS[i % AVATAR_COLORS.length];
+}
+
+// 25 servicemen
+const GROUPS = [
+  {
+    id: 'hq',
+    title: 'ШТАБ',
+    count: 7,
+    summary: { available: 5, mission: 1, leave: 1 },
+    people: [
+      { name:'Коваленко М.В.',  initials:'КМ', schedule: makeSchedule([]) },
+      { name:'Савченко П.В.',   initials:'СП', schedule: makeSchedule([{start:8,end:12,s:'mission'}]) },
+      { name:'Петренко Д.В.',   initials:'ПД', schedule: makeSchedule([{start:1,end:30,s:'attached'}]) },
+      { name:'Іваненко Л.С.',   initials:'ІЛ', schedule: makeSchedule([{start:5,end:18,s:'leave'},{start:19,end:25,s:'recovery'}]) },
+      { name:'Даниленко Ю.О.',  initials:'ДЮ', schedule: makeSchedule([{start:20,end:26,s:'training'}]) },
+      { name:'Оліщук В.В.',     initials:'ОВ', schedule: makeSchedule([{start:3,end:9,s:'detached'}]) },
+      { name:'Романченко К.А.', initials:'РК', schedule: makeSchedule([]) },
+    ]
+  },
+  {
+    id: 'co1',
+    title: '1 РОТА',
+    count: 10,
+    summary: { available: 7, mission: 2, leave: 1 },
+    people: [
+      { name:'Мельниченко В.О.', initials:'МВ', schedule: makeSchedule([{start:1,end:22,s:'mission'}]) },
+      { name:'Бондаренко І.М.',  initials:'БІ', schedule: makeSchedule([{start:5,end:23,s:'mission'}]) },
+      { name:'Гриценко А.В.',    initials:'ГА', schedule: makeSchedule([{start:10,end:26,s:'mission'}]) },
+      { name:'Ткаченко О.Д.',    initials:'ТО', schedule: makeSchedule([{start:8,end:22,s:'mission'}]) },
+      { name:'Гончаренко С.М.',  initials:'ГС', schedule: makeSchedule([{start:12,end:28,s:'hospital'}]) },
+      { name:'Литвиненко А.І.',  initials:'ЛА', schedule: makeSchedule([{start:7,end:20,s:'leave'}]) },
+      { name:'Кириченко Т.Р.',   initials:'КТ', schedule: makeSchedule([{start:1,end:14,s:'rotation'}]) },
+      { name:'Тимченко А.О.',    initials:'ТА', schedule: makeSchedule([{start:22,end:27,s:'training'}]) },
+      { name:'Власенко Р.Д.',    initials:'ВР', schedule: makeSchedule([{start:15,end:21,s:'detached'}]) },
+      { name:'Науменко Г.В.',    initials:'НГ', schedule: makeSchedule([{start:3,end:5,s:'hospital'},{start:6,end:14,s:'recovery'}]) },
+    ]
+  },
+  {
+    id: 'co2',
+    title: '2 РОТА',
+    count: 8,
+    summary: { available: 6, mission: 1, leave: 1 },
+    people: [
+      { name:'Карпенко О.Л.',   initials:'КО', schedule: makeSchedule([]) },
+      { name:'Захаренко В.С.',  initials:'ЗВ', schedule: makeSchedule([{start:18,end:26,s:'mission'}]) },
+      { name:'Мороз Р.П.',      initials:'МР', schedule: makeSchedule([{start:11,end:17,s:'detached'}]) },
+      { name:'Коломієць С.П.',  initials:'КС', schedule: makeSchedule([{start:1,end:13,s:'mission'}]) },
+      { name:'Поліщук Є.А.',    initials:'ПЄ', schedule: makeSchedule([{start:9,end:22,s:'leave'}]) },
+      { name:'Шевченко О.В.',   initials:'ШО', schedule: makeSchedule([{start:25,end:30,s:'training'}]) },
+      { name:'Горобець М.І.',   initials:'ГМ', schedule: makeSchedule([{start:4,end:11,s:'rotation'}]) },
+      { name:'Стеценко Д.Л.',   initials:'СД', schedule: makeSchedule([{start:13,end:15,s:'hospital'},{start:16,end:22,s:'recovery'}]) },
+    ]
+  }
+];
+
+// ============================================================
+// BUILD CALENDAR
+// ============================================================
+
+let selectedDay = TODAY_DAY;
+let highlightedCol = TODAY_DAY;
+
+function buildCalendar() {
+  const wrapper = document.getElementById('calendarWrapper');
+  wrapper.innerHTML = '';
+
+  // Header row
+  const header = document.createElement('div');
+  header.className = 'cal-header';
+  header.id = 'calHeader';
+
+  const nameColHdr = document.createElement('div');
+  nameColHdr.className = 'cal-name-col';
+  nameColHdr.textContent = 'Особовий склад';
+  header.appendChild(nameColHdr);
+
+  const daysHdr = document.createElement('div');
+  daysHdr.className = 'cal-days-header';
+
+  for (let d = 1; d <= DAYS; d++) {
+    const dh = document.createElement('div');
+    dh.className = 'day-head' + (isWeekend(d) ? ' weekend' : '') + (d === TODAY_DAY ? ' today' : '') + (d === highlightedCol ? ' highlighted' : '');
+    dh.dataset.day = d;
+    dh.innerHTML = `<div class="day-num">${d}</div><div class="day-name">${DOW_SHORT[getDayOfWeek(d)]}</div>`;
+    dh.addEventListener('click', () => selectDay(d));
+    daysHdr.appendChild(dh);
+  }
+  header.appendChild(daysHdr);
+  wrapper.appendChild(header);
+
+  // Groups
+  GROUPS.forEach((group, gi) => {
+    const groupWrap = document.createElement('div');
+    groupWrap.className = 'group-block';
+    groupWrap.id = 'group-' + group.id;
+
+    // Group header
+    const ghRow = document.createElement('div');
+    ghRow.className = 'group-header-row';
+    ghRow.innerHTML = `
+      <div class="group-header-inner">
+        <span class="group-chevron">&#9660;</span>
+        <span class="group-title">${group.title}</span>
+        <span class="group-count">&mdash; ${group.count} осіб</span>
+      </div>
+      <div class="group-summary">
+        <div class="gs-item"><div class="gs-dot" style="background:var(--s-available)"></div>${group.summary.available} наявних</div>
+        <div class="gs-item"><div class="gs-dot" style="background:var(--s-mission)"></div>${group.summary.mission} місія</div>
+        <div class="gs-item"><div class="gs-dot" style="background:var(--s-leave)"></div>${group.summary.leave} відпустка</div>
+      </div>
+    `;
+    ghRow.addEventListener('click', () => toggleGroup(group.id, ghRow));
+    groupWrap.appendChild(ghRow);
+
+    // Person rows
+    const peopleWrap = document.createElement('div');
+    peopleWrap.id = 'people-' + group.id;
+
+    group.people.forEach((person, pi) => {
+      const colorPair = avatarColor(gi * 4 + pi);
+      const row = document.createElement('div');
+      row.className = 'person-row';
+
+      const nameCell = document.createElement('div');
+      nameCell.className = 'person-cell';
+      nameCell.innerHTML = `
+        <div class="person-avatar" style="background:linear-gradient(135deg,${colorPair[0]},${colorPair[1]});color:#fff;">${person.initials}</div>
+        <div class="person-name" title="${person.name}">${person.name}</div>
+      `;
+      row.appendChild(nameCell);
+
+      const cellsDiv = document.createElement('div');
+      cellsDiv.className = 'day-cells';
+
+      person.schedule.forEach((status, idx) => {
+        const d = idx + 1;
+        const st = STATUSES[status];
+        const cell = document.createElement('div');
+        cell.className = `cal-cell ${st.cls}` + (isWeekend(d) ? ' weekend-cell' : '') + (d === highlightedCol ? ' col-highlighted' : '');
+        cell.dataset.day = d;
+        cell.dataset.status = status;
+        cell.setAttribute('data-tooltip', `${d} квіт. — ${st.tip}`);
+        cell.addEventListener('click', () => selectDay(d));
+        cellsDiv.appendChild(cell);
+      });
+
+      row.appendChild(cellsDiv);
+      peopleWrap.appendChild(row);
+    });
+
+    groupWrap.appendChild(peopleWrap);
+    wrapper.appendChild(groupWrap);
+  });
+}
+
+// ============================================================
+// INTERACTIONS
+// ============================================================
+
+function selectDay(day) {
+  highlightedCol = day;
+
+  // Update cell highlights
+  document.querySelectorAll('.cal-cell.col-highlighted').forEach(c => c.classList.remove('col-highlighted'));
+  document.querySelectorAll('.cal-cell[data-day="' + day + '"]').forEach(c => c.classList.add('col-highlighted'));
+
+  // Update day header highlights
+  document.querySelectorAll('.day-head.highlighted').forEach(c => c.classList.remove('highlighted'));
+  const dh = document.querySelector('.day-head[data-day="' + day + '"]');
+  if (dh) dh.classList.add('highlighted');
+
+  // Open panel
+  openPanel(day);
+}
+
+function openPanel(day) {
+  const panel = document.getElementById('detailPanel');
+  const dow = getDayOfWeek(day);
+  const dowNames = ['понеділок','вівторок','середа','четвер','п\'ятниця','субота','неділя'];
+  panel.querySelector('.panel-date').textContent = `${day} квітня 2025`;
+  panel.querySelector('.panel-weekday').textContent = `${dowNames[dow]} — день ${day}`;
+  panel.classList.add('open');
+}
+
+function closePanel() {
+  document.getElementById('detailPanel').classList.remove('open');
+}
+
+function toggleGroup(id, headerEl) {
+  const peopleWrap = document.getElementById('people-' + id);
+  const isCollapsed = headerEl.classList.toggle('collapsed');
+  peopleWrap.style.display = isCollapsed ? 'none' : '';
+}
+
+// Month navigation
+const MONTHS = ['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+let currentMonth = 3; // April (0-indexed)
+let currentYear = 2025;
+
+function changeMonth(delta) {
+  currentMonth += delta;
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  document.getElementById('monthLabel').textContent = `${MONTHS[currentMonth]} ${currentYear}`;
+}
+
+function goToToday() {
+  currentMonth = 3;
+  currentYear = 2025;
+  document.getElementById('monthLabel').textContent = `${MONTHS[currentMonth]} ${currentYear}`;
+  selectDay(TODAY_DAY);
+}
+
+function switchView(el, view) {
+  document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+
+buildCalendar();
+
+// Open panel for day 15 on load
+setTimeout(() => {
+  selectDay(TODAY_DAY);
+}, 120);
+</script>
+</body>
+</html>

@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Штатний розпис — ПСОС</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-base: #0f1117;
+    --bg-surface: #161b27;
+    --bg-elevated: #1e2535;
+    --bg-hover: #222b3a;
+    --border: #2a3347;
+    --border-light: #1e2535;
+    --text-primary: #e8eaf0;
+    --text-secondary: #8892a4;
+    --text-muted: #525e72;
+    --accent-navy: #1a3a6b;
+    --accent-navy-bright: #2563eb;
+    --accent-green-dim: #1a3a2a;
+    --accent-green: #16a34a;
+    --accent-amber-dim: #92400e;
+    --accent-amber: #d97706;
+    --accent-red-dim: #7f1d1d;
+    --accent-red: #dc2626;
+    --accent-blue-dim: #1e3a5f;
+    --accent-blue: #3b82f6;
+    --accent-orange-dim: #7c2d12;
+    --accent-orange: #ea580c;
+    --sidebar-width: 240px;
+    --topbar-height: 56px;
+    --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  html, body { height: 100%; background: var(--bg-base); color: var(--text-primary); font-family: var(--font-main); font-size: 14px; line-height: 1.5; overflow: hidden; }
+
+  .shell { display: flex; height: 100vh; overflow: hidden; }
+
+  /* Sidebar */
+  .sidebar { width: var(--sidebar-width); min-width: var(--sidebar-width); background: #0d1120; border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; z-index: 100; }
+  .sidebar-logo { height: var(--topbar-height); display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .sidebar-logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, #1a3a6b 0%, #2563eb 100%); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .sidebar-logo-text { font-size: 13px; font-weight: 700; color: var(--text-primary); line-height: 1.2; letter-spacing: 0.02em; }
+  .sidebar-logo-sub { font-size: 10px; color: var(--text-muted); font-weight: 400; letter-spacing: 0.05em; text-transform: uppercase; }
+  .sidebar-section-label { font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; padding: 16px 16px 6px; }
+  .sidebar-nav { flex: 1; overflow-y: auto; padding: 8px 0; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 16px; cursor: pointer; text-decoration: none; color: var(--text-secondary); font-size: 13px; font-weight: 400; transition: all 0.15s ease; border-left: 2px solid transparent; }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text-primary); }
+  .nav-item.active { background: rgba(37, 99, 235, 0.1); color: var(--accent-navy-bright); border-left-color: var(--accent-navy-bright); font-weight: 500; }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+  .sidebar-footer { border-top: 1px solid var(--border); padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .sidebar-footer-item { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 4px; color: var(--text-muted); font-size: 12px; cursor: pointer; text-decoration: none; transition: all 0.15s; }
+  .sidebar-footer-item:hover { background: rgba(255,255,255,0.04); color: var(--text-secondary); }
+
+  /* Main */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+  /* Topbar */
+  .topbar { height: var(--topbar-height); background: var(--bg-surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 20px; gap: 12px; flex-shrink: 0; z-index: 50; }
+  .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .breadcrumb-sep { color: var(--text-muted); }
+  .breadcrumb-item { color: var(--text-secondary); }
+  .breadcrumb-item.current { color: var(--text-primary); font-weight: 500; }
+  .topbar-spacer { flex: 1; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+  .topbar-icon-btn { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; transition: all 0.15s; }
+  .topbar-icon-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
+  .user-chip { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-elevated); cursor: pointer; }
+  .user-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #1a3a6b 0%, #2563eb 100%); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .user-name { font-size: 12px; font-weight: 600; color: var(--text-primary); line-height: 1; }
+  .user-role { font-size: 10px; color: var(--text-muted); line-height: 1; }
+
+  /* Content */
+  .content { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+
+  /* Summary cards */
+  .summary-bar { display: flex; gap: 12px; padding: 16px 20px; background: var(--bg-surface); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+
+  .summary-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 150px;
+  }
+  .summary-card-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500; }
+  .summary-card-value { font-size: 26px; font-weight: 700; font-family: var(--font-mono); line-height: 1; }
+  .summary-card-sub { font-size: 11px; color: var(--text-muted); }
+
+  .card-total { border-top: 2px solid var(--accent-blue); }
+  .card-total .summary-card-value { color: var(--accent-blue); }
+  .card-actual { border-top: 2px solid var(--accent-green); }
+  .card-actual .summary-card-value { color: #4ade80; }
+  .card-deficit { border-top: 2px solid var(--accent-red); }
+  .card-deficit .summary-card-value { color: #f87171; }
+  .card-tvo { border-top: 2px solid var(--accent-amber); }
+  .card-tvo .summary-card-value { color: #fbbf24; }
+
+  /* Toolbar */
+  .toolbar { display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: var(--bg-surface); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .toolbar-btn { display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-secondary); font-size: 13px; font-family: var(--font-main); cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+  .toolbar-btn:hover { background: var(--bg-hover); color: var(--text-primary); border-color: #3a4560; }
+  .toolbar-spacer { flex: 1; }
+  .btn-primary { display: flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 6px; border: none; background: var(--accent-navy-bright); color: #fff; font-size: 13px; font-weight: 600; font-family: var(--font-main); cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+  .btn-primary:hover { background: #1d4ed8; }
+
+  /* Unit breadcrumb selector */
+  .unit-selector {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  .unit-selector .sep { color: var(--text-muted); margin: 0 2px; }
+  .unit-selector .current { color: var(--accent-navy-bright); font-weight: 500; }
+
+  /* Table */
+  .table-wrap { flex: 1; overflow: auto; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead { position: sticky; top: 0; z-index: 10; }
+  thead th { background: var(--bg-elevated); border-bottom: 1px solid var(--border); border-right: 1px solid var(--border-light); padding: 0 10px; height: 34px; text-align: left; font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+  thead th:last-child { border-right: none; }
+
+  tbody tr { border-bottom: 1px solid rgba(42,51,71,0.6); transition: background 0.1s; }
+  tbody tr:hover { background: var(--bg-hover) !important; }
+  tbody tr:nth-child(even) { background: rgba(255,255,255,0.015); }
+
+  tbody td { padding: 0 10px; height: 36px; color: var(--text-primary); border-right: 1px solid rgba(42,51,71,0.4); white-space: nowrap; vertical-align: middle; }
+  tbody td:last-child { border-right: none; }
+
+  /* Group row */
+  .group-row td {
+    background: rgba(26,58,107,0.18) !important;
+    border-bottom: 1px solid rgba(37,99,235,0.25) !important;
+    border-top: 1px solid rgba(37,99,235,0.15);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-blue);
+    padding: 0 10px;
+    height: 32px;
+  }
+
+  .group-row-sub td {
+    background: rgba(26,58,107,0.08) !important;
+    border-bottom: 1px solid rgba(37,99,235,0.15) !important;
+    font-size: 12px;
+    font-weight: 600;
+    color: #60a5fa;
+    padding: 0 10px 0 28px;
+    height: 30px;
+  }
+
+  .group-row-vzv td {
+    background: rgba(26,58,107,0.04) !important;
+    border-bottom: 1px solid rgba(37,99,235,0.1) !important;
+    font-size: 11px;
+    font-weight: 600;
+    color: #7aa8d4;
+    padding: 0 10px 0 44px;
+    height: 28px;
+  }
+
+  /* Vacant row */
+  .vacant-row td {
+    background: rgba(127,29,29,0.08) !important;
+    border-bottom: 1px dashed rgba(220,38,38,0.25) !important;
+    color: var(--text-muted);
+  }
+  .vacant-row:hover td { background: rgba(127,29,29,0.15) !important; }
+  .vacant-badge { display: inline-block; padding: 1px 6px; border-radius: 3px; background: rgba(220,38,38,0.12); color: #f87171; border: 1px solid rgba(220,38,38,0.3); font-size: 10px; font-weight: 700; letter-spacing: 0.05em; }
+
+  /* TVO row */
+  .tvo-row td { border-left: none; }
+  .tvo-row td:first-child { border-left: 2px solid var(--accent-amber) !important; }
+  .tvo-badge { display: inline-block; padding: 1px 6px; border-radius: 3px; background: rgba(217,119,6,0.15); color: #fbbf24; border: 1px solid rgba(217,119,6,0.3); font-size: 10px; font-weight: 700; }
+
+  /* Filled row */
+  .filled-row td:first-child { border-left: 2px solid rgba(22,163,74,0.5) !important; }
+
+  /* Cells */
+  td.mono { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+  td.secondary { color: var(--text-secondary); }
+  td.dim { color: var(--text-muted); font-size: 12px; }
+
+  .rank-chip { font-size: 11px; font-weight: 500; color: var(--text-secondary); background: rgba(255,255,255,0.06); padding: 1px 6px; border-radius: 3px; }
+  .callsign { font-family: var(--font-mono); font-size: 12px; color: #60a5fa; font-weight: 500; }
+  .date-val { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+
+  .group-toggle { cursor: pointer; margin-right: 6px; font-size: 10px; color: var(--accent-blue); }
+
+  .tvo-indicator { display: inline-flex; align-items: center; gap: 4px; }
+
+  .contract-chip { font-size: 10px; padding: 1px 5px; border-radius: 3px; background: rgba(59,130,246,0.1); color: #60a5fa; border: 1px solid rgba(59,130,246,0.25); }
+
+  /* Progress bar in summary */
+  .fill-bar-wrap { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .fill-bar-bg { flex: 1; height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; }
+  .fill-bar-fg { height: 3px; background: #4ade80; border-radius: 2px; }
+  .fill-pct { font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2a3347; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3a4560; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">⚔</div>
+      <div>
+        <div class="sidebar-logo-text">ПСОС</div>
+        <div class="sidebar-logo-sub">Система управління</div>
+      </div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="sidebar-section-label">Основне</div>
+      <a href="personnel-list.html" class="nav-item"><span class="nav-icon">👥</span>Реєстр особового складу</a>
+      <a href="staffing.html" class="nav-item active"><span class="nav-icon">🗂</span>Штатний розпис</a>
+      <a href="kanban.html" class="nav-item"><span class="nav-icon">📋</span>Оперативні завдання</a>
+      <a href="daily-status.html" class="nav-item"><span class="nav-icon">📊</span>Щоденний стан</a>
+      <a href="status-calendar.html" class="nav-item"><span class="nav-icon">📅</span>Календар статусів</a>
+      <div class="sidebar-section-label">Звіти</div>
+      <a href="#" class="nav-item"><span class="nav-icon">📈</span>Аналітика</a>
+      <a href="#" class="nav-item"><span class="nav-icon">📤</span>Експорт даних</a>
+    </div>
+    <div class="sidebar-footer">
+      <a href="#" class="sidebar-footer-item">⚙ Налаштування</a>
+      <a href="#" class="sidebar-footer-item">❓ Довідка</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <span class="breadcrumb-item">в/ч А1285</span>
+        <span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-item current">Штатний розпис</span>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <button class="topbar-icon-btn">🔔</button>
+        <button class="topbar-icon-btn">⛶</button>
+        <div class="user-chip">
+          <div class="user-avatar">МК</div>
+          <div>
+            <div class="user-name">Майор Коваленко</div>
+            <div class="user-role">Нач. штабу</div>
+          </div>
+          <span style="color:var(--text-muted);font-size:10px;margin-left:4px;">▾</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- Summary cards -->
+      <div class="summary-bar">
+        <div class="summary-card card-total">
+          <div class="summary-card-label">Штатна чисельність</div>
+          <div class="summary-card-value">120</div>
+          <div class="fill-bar-wrap">
+            <div class="fill-bar-bg"><div class="fill-bar-fg" style="width:81.7%"></div></div>
+            <span class="fill-pct">81.7%</span>
+          </div>
+        </div>
+        <div class="summary-card card-actual">
+          <div class="summary-card-label">Фактична чисельність</div>
+          <div class="summary-card-value">98</div>
+          <div class="summary-card-sub">укомплектованість 81.7%</div>
+        </div>
+        <div class="summary-card card-deficit">
+          <div class="summary-card-label">Некомплект</div>
+          <div class="summary-card-value">22</div>
+          <div class="summary-card-sub">вакансії / незаповнені</div>
+        </div>
+        <div class="summary-card card-tvo">
+          <div class="summary-card-label">Виконує обов'язки (ТВО)</div>
+          <div class="summary-card-value">5</div>
+          <div class="summary-card-sub">потребують призначення</div>
+        </div>
+        <div class="summary-card" style="border-top:2px solid var(--border);flex:1;min-width:200px;justify-content:center;">
+          <div class="summary-card-label">Укомплектованість по підрозділах</div>
+          <div style="display:flex;gap:12px;margin-top:6px;">
+            <div style="text-align:center;">
+              <div style="font-size:11px;color:var(--text-muted);">1 МБ</div>
+              <div style="font-size:15px;font-weight:700;color:#4ade80;font-family:var(--font-mono);">83%</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:11px;color:var(--text-muted);">2 МБ</div>
+              <div style="font-size:15px;font-weight:700;color:#fbbf24;font-family:var(--font-mono);">76%</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:11px;color:var(--text-muted);">Штаб</div>
+              <div style="font-size:15px;font-weight:700;color:#4ade80;font-family:var(--font-mono);">92%</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:11px;color:var(--text-muted);">Рота заб.</div>
+              <div style="font-size:15px;font-weight:700;color:#f87171;font-family:var(--font-mono);">71%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="unit-selector">
+          <span>в/ч А1285</span>
+          <span class="sep">/</span>
+          <span class="current">1 Механізований батальйон ▾</span>
+        </div>
+        <button class="toolbar-btn">⚙ Фільтр</button>
+        <button class="toolbar-btn">⬆ Експорт</button>
+        <button class="toolbar-btn">🖨 Друк</button>
+        <div class="toolbar-spacer"></div>
+        <button class="btn-primary">+ Додати посаду</button>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px;">№</th>
+              <th style="width:80px;">№ посади</th>
+              <th style="min-width:220px;">Найменування посади</th>
+              <th style="width:60px;">Тариф</th>
+              <th style="width:80px;">ВОС</th>
+              <th style="width:140px;">Звання (штатне)</th>
+              <th style="min-width:200px;">ПІБ (фактичне)</th>
+              <th style="width:100px;">Позивний</th>
+              <th style="width:60px;">ТВО</th>
+              <th style="width:90px;">Контракт</th>
+              <th style="width:100px;">Особистий №</th>
+              <th style="width:100px;">Дата зарах.</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <!-- Battalion level -->
+            <tr class="group-row">
+              <td colspan="12"><span class="group-toggle">▼</span> 1 Механізований батальйон &nbsp;<span style="font-size:11px;font-weight:400;color:var(--text-secondary);">Штатна: 45 | Фактична: 37 | Некомплект: 8</span></td>
+            </tr>
+
+            <!-- Battalion HQ -->
+            <tr class="group-row-sub">
+              <td colspan="12"><span class="group-toggle">▼</span> Управління батальйону &nbsp;<span style="font-size:10px;font-weight:400;color:var(--text-muted);">Штатна: 8 | Фактична: 7</span></td>
+            </tr>
+
+            <tr class="filled-row">
+              <td class="mono">001</td>
+              <td class="mono">1001</td>
+              <td>Командир батальйону</td>
+              <td class="mono" style="text-align:center;">18</td>
+              <td class="mono">021100</td>
+              <td><span class="rank-chip">Підполковник</span></td>
+              <td>Петренко Олександр Васильович</td>
+              <td><span class="callsign">«Гетьман»</span></td>
+              <td></td>
+              <td><span class="contract-chip">Кадр</span></td>
+              <td class="mono">ОС-1040011</td>
+              <td><span class="date-val">01.03.2022</span></td>
+            </tr>
+
+            <tr class="filled-row tvo-row">
+              <td class="mono">002</td>
+              <td class="mono">1002</td>
+              <td>Заступник командира батальйону</td>
+              <td class="mono" style="text-align:center;">17</td>
+              <td class="mono">021100</td>
+              <td><span class="rank-chip">Майор</span></td>
+              <td>Іваненко Роман Миколайович</td>
+              <td><span class="callsign">«Різак»</span></td>
+              <td><span class="tvo-badge">ТВО</span></td>
+              <td><span class="contract-chip">Кадр</span></td>
+              <td class="mono">ОС-1040028</td>
+              <td><span class="date-val">05.03.2022</span></td>
+            </tr>
+
+            <tr class="filled-row">
+              <td class="mono">003</td>
+              <td class="mono">1003</td>
+              <td>Начальник штабу батальйону</td>
+              <td class="mono" style="text-align:center;">17</td>
+              <td class="mono">021200</td>
+              <td><span class="rank-chip">Майор</span></td>
+              <td>Сидоренко Василь Петрович</td>
+              <td><span class="callsign">«Циркуль»</span></td>
+              <td></td>
+              <td><span class="contract-chip">Кадр</span></td>
+              <td class="mono">ОС-1040035</td>
+              <td><span class="date-val">05.03.2022</span></td>
+            </tr>
+
+            <tr class="vacant-row">
+              <td class="mono">004</td>
+              <td class="mono">1004</td>
+              <td>Заступник нач. штабу <span class="vacant-badge">ВАКАНСІЯ</span></td>
+              <td class="mono" style="text-align:center;">16</td>
+              <td class="mono">021200</td>
+              <td><span class="rank-chip" style="opacity:0.5;">Капітан</span></td>
+              <td style="color:var(--text-muted);font-style:italic;">— не призначено —</td>
+              <td>—</td>
+              <td></td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+            </tr>
+
+            <tr class="filled-row">
+              <td class="mono">005</td>
+              <td class="mono">1005</td>
+              <td>Начальник зв'язку батальйону</td>
+              <td class="mono" style="text-align:center;">15</td>
+              <td class="mono">136100</td>
+              <td><span class="rank-chip">Капітан</span></td>
+              <td>Кравченко Денис Олегович</td>
+              <td><span class="callsign">«Антена»</span></td>
+              <td></td>
+              <td><span class="contract-chip">Кадр</span></td>
+              <td class="mono">ОС-1040052</td>
+              <td><span class="date-val">08.03.2022</span></td>
+            </tr>
+
+            <!-- 2nd company -->
+            <tr class="group-row-sub">
+              <td colspan="12"><span class="group-toggle">▼</span> 2 Механізована рота &nbsp;<span style="font-size:10px;font-weight:400;color:var(--text-muted);">Штатна: 33 | Фактична: 27 | Некомплект: 6</span></td>
+            </tr>
+
+            <tr class="group-row-vzv">
+              <td colspan="12"><span class="group-toggle">▼</span> Управління роти</td>
+            </tr>
+
+            <tr class="filled-row">
+              <td class="mono">006</td>
+              <td class="mono">2001</td>
+              <td style="padding-left:56px;">Командир роти</td>
+              <td class="mono" style="text-align:center;">15</td>
+              <td class="mono">021100</td>
+              <td><span class="rank-chip">Капітан</span></td>
+              <td>Бондаренко Олексій Іванович</td>
+              <td><span class="callsign">«Сокіл»</span></td>
+              <td></td>
+              <td><span class="contract-chip">Кадр</span></td>
+              <td class="mono">ОС-1041872</td>
+              <td><span class="date-val">12.03.2022</span></td>
+            </tr>
+
+            <tr class="filled-row tvo-row">
+              <td class="mono">007</td>
+              <td class="mono">2002</td>
+              <td style="padding-left:56px;">Заступник командира роти</td>
+              <td class="mono" style="text-align:center;">14</td>
+              <td class="mono">021100</td>
+              <td><span class="rank-chip">Старший лейтенант</span></td>
+              <td>Мельник Тарас Васильович</td>
+              <td><span class="callsign">«Буря»</span></td>
+              <td><span class="tvo-badge">ТВО</span></td>
+              <td><span class="contract-chip">Кадр</span></td>
+              <td class="mono">ОС-1041903</td>
+              <td><span class="date-val">18.03.2022</span></td>
+            </tr>
+
+            <tr class="filled-row">
+              <td class="mono">008</td>
+              <td class="mono">2003</td>
+              <td style="padding-left:56px;">Старшина роти</td>
+              <td class="mono" style="text-align:center;">12</td>
+              <td class="mono">021500</td>
+              <td><span class="rank-chip">Прапорщик</span></td>
+              <td>Коваль Дмитро Сергійович</td>
+              <td><span class="callsign">«Вовк»</span></td>
+              <td></td>
+              <td><span class="contract-chip">Кадр</span></td>
+              <td class="mono">ОС-1041929</td>
+              <td><span class="date-val">22.03.2022</span></td>
+            </tr>
+
+            <tr class="group-row-vzv">
+              <td colspan="12"><span class="group-toggle">▼</span> 1 Механізований взвод &nbsp;<span style="font-size:10px;color:var(--text-muted);">9 посад / 8 зайнято</span></td>
+            </tr>
+
+            <tr class="filled-row">
+              <td class="mono">009</td>
+              <td class="mono">2101</td>
+              <td style="padding-left:56px;">Командир взводу</td>
+              <td class="mono" style="text-align:center;">13</td>
+              <td class="mono">021100</td>
+              <td><span class="rank-chip">Лейтенант</span></td>
+              <td>Шевченко Руслан Петрович</td>
+              <td><span class="callsign">«Яструб»</span></td>
+              <td></td>
+              <td><span class="contract-chip">Кадр</span></td>
+              <td class="mono">ОС-1041917</td>
+              <td><span class="date-val">20.03.2022</span></td>
+            </tr>
+
+            <tr class="filled-row">
+              <td class="mono">010</td>
+              <td class="mono">2102</td>
+              <td style="padding-left:56px;">Командир відділення</td>
+              <td class="mono" style="text-align:center;">10</td>
+              <td class="mono">021300</td>
+              <td><span class="rank-chip">Старший сержант</span></td>
+              <td>Гриценко Микола Андрійович</td>
+              <td><span class="callsign">«Рись»</span></td>
+              <td></td>
+              <td><span class="contract-chip">Контракт</span></td>
+              <td class="mono">ОС-1042011</td>
+              <td><span class="date-val">05.04.2022</span></td>
+            </tr>
+
+            <tr class="vacant-row">
+              <td class="mono">011</td>
+              <td class="mono">2103</td>
+              <td style="padding-left:56px;">Механік-водій БМП <span class="vacant-badge">ВАКАНСІЯ</span></td>
+              <td class="mono" style="text-align:center;">9</td>
+              <td class="mono">837100</td>
+              <td><span class="rank-chip" style="opacity:0.5;">Рядовий</span></td>
+              <td style="color:var(--text-muted);font-style:italic;">— не призначено —</td>
+              <td>—</td>
+              <td></td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+            </tr>
+
+            <tr class="filled-row">
+              <td class="mono">012</td>
+              <td class="mono">2104</td>
+              <td style="padding-left:56px;">Навідник-оператор</td>
+              <td class="mono" style="text-align:center;">9</td>
+              <td class="mono">461100</td>
+              <td><span class="rank-chip">Сержант</span></td>
+              <td>Ткаченко Василь Олегович</td>
+              <td><span class="callsign">«Лис»</span></td>
+              <td></td>
+              <td><span class="contract-chip">Контракт</span></td>
+              <td class="mono">ОС-1042034</td>
+              <td><span class="date-val">07.04.2022</span></td>
+            </tr>
+
+            <tr class="group-row-vzv">
+              <td colspan="12"><span class="group-toggle">▼</span> 2 Механізований взвод &nbsp;<span style="font-size:10px;color:var(--text-muted);">9 посад / 7 зайнято</span></td>
+            </tr>
+
+            <tr class="filled-row tvo-row">
+              <td class="mono">013</td>
+              <td class="mono">2201</td>
+              <td style="padding-left:56px;">Командир взводу</td>
+              <td class="mono" style="text-align:center;">13</td>
+              <td class="mono">021100</td>
+              <td><span class="rank-chip">Молодший лейтенант</span></td>
+              <td>Кириленко Максим Олексійович</td>
+              <td><span class="callsign">«Піщаний»</span></td>
+              <td><span class="tvo-badge">ТВО</span></td>
+              <td><span class="contract-chip">Кадр</span></td>
+              <td class="mono">ОС-1042115</td>
+              <td><span class="date-val">20.03.2022</span></td>
+            </tr>
+
+            <tr class="vacant-row">
+              <td class="mono">014</td>
+              <td class="mono">2202</td>
+              <td style="padding-left:56px;">Командир відділення <span class="vacant-badge">ВАКАНСІЯ</span></td>
+              <td class="mono" style="text-align:center;">10</td>
+              <td class="mono">021300</td>
+              <td><span class="rank-chip" style="opacity:0.5;">Старший сержант</span></td>
+              <td style="color:var(--text-muted);font-style:italic;">— не призначено —</td>
+              <td>—</td>
+              <td></td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+            </tr>
+
+            <tr class="filled-row">
+              <td class="mono">015</td>
+              <td class="mono">2203</td>
+              <td style="padding-left:56px;">Механік-водій БМП</td>
+              <td class="mono" style="text-align:center;">9</td>
+              <td class="mono">837100</td>
+              <td><span class="rank-chip">Молодший сержант</span></td>
+              <td>Захаренко Іван Миколайович</td>
+              <td><span class="callsign">«Грім»</span></td>
+              <td></td>
+              <td><span class="contract-chip">Контракт</span></td>
+              <td class="mono">ОС-1042058</td>
+              <td><span class="date-val">09.04.2022</span></td>
+            </tr>
+
+            <tr class="vacant-row">
+              <td class="mono">016</td>
+              <td class="mono">2204</td>
+              <td style="padding-left:56px;">Кулеметник <span class="vacant-badge">ВАКАНСІЯ</span></td>
+              <td class="mono" style="text-align:center;">8</td>
+              <td class="mono">462200</td>
+              <td><span class="rank-chip" style="opacity:0.5;">Рядовий</span></td>
+              <td style="color:var(--text-muted);font-style:italic;">— не призначено —</td>
+              <td>—</td>
+              <td></td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+            </tr>
+
+            <!-- 3rd company group row -->
+            <tr class="group-row-sub">
+              <td colspan="12"><span class="group-toggle">▶</span> 3 Механізована рота &nbsp;<span style="font-size:10px;font-weight:400;color:var(--text-muted);">Штатна: 33 | Фактична: 26 | Некомплект: 7</span></td>
+            </tr>
+
+            <tr class="group-row-sub" style="opacity:0.5;">
+              <td colspan="12" style="padding-left:28px;font-size:11px;color:var(--text-muted);font-style:italic;">Згорнуто — натисніть ▶ щоб розгорнути</td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+</body>
+</html>
