@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Services — GeoTrack Pro Fleet Monitoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy-950: #060D1A;
+  --navy-900: #0A1628;
+  --navy-800: #0F1E38;
+  --navy-700: #1B2E4B;
+  --navy-600: #243858;
+  --navy-500: #2E4A70;
+  --navy-400: #3D5F8A;
+  --slate-300: #7A90A8;
+  --slate-200: #A8BDD0;
+  --slate-100: #D4E1EE;
+  --white: #F4F8FC;
+  --pure-white: #FFFFFF;
+  --orange: #FF6B2B;
+  --orange-light: #FF8C5A;
+  --orange-dim: rgba(255,107,43,0.12);
+  --green: #00C896;
+  --green-dim: rgba(0,200,150,0.12);
+  --yellow-warn: #FFB830;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --radius-sm: 6px; --radius-md: 12px; --radius-lg: 20px;
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.3);
+  --shadow-glow-orange: 0 0 30px rgba(255,107,43,0.25);
+  --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-body); background: var(--navy-900); color: var(--white); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+  background-size: 48px 48px; pointer-events: none; z-index: 0;
+}
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+
+/* Typography */
+h1,h2,h3,h4 { font-family: var(--font-display); line-height: 1.1; }
+.display-xl { font-size: clamp(2.2rem,4vw,3.6rem); font-weight: 800; letter-spacing: -0.03em; }
+.display-lg { font-size: clamp(1.8rem,3vw,2.6rem); font-weight: 700; letter-spacing: -0.025em; }
+.display-md { font-size: clamp(1.3rem,2vw,1.8rem); font-weight: 700; letter-spacing: -0.02em; }
+.body-lg { font-size: 1.125rem; line-height: 1.7; color: var(--slate-200); }
+.body-md { font-size: 1rem; line-height: 1.65; color: var(--slate-200); }
+.body-sm { font-size: 0.875rem; line-height: 1.6; color: var(--slate-300); }
+.label { font-family: var(--font-display); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--orange); }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 28px; border-radius: var(--radius-sm); font-family: var(--font-display); font-size: 0.9rem; font-weight: 600; letter-spacing: 0.02em; cursor: pointer; border: none; transition: var(--transition); white-space: nowrap; }
+.btn-primary { background: var(--orange); color: var(--pure-white); }
+.btn-primary:hover { background: var(--orange-light); transform: translateY(-2px); box-shadow: var(--shadow-glow-orange); }
+.btn-ghost { background: transparent; color: var(--white); border: 1.5px solid rgba(255,255,255,0.2); }
+.btn-ghost:hover { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.06); transform: translateY(-2px); }
+.btn-sm { padding: 9px 18px; font-size: 0.8rem; }
+.btn-outline-orange { background: transparent; color: var(--orange); border: 1.5px solid rgba(255,107,43,0.4); }
+.btn-outline-orange:hover { background: var(--orange-dim); border-color: var(--orange); }
+
+/* Layout */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.section { padding: 80px 0; position: relative; }
+.section-sm { padding: 48px 0; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+
+/* Nav (shared) */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  padding: 0 40px; height: 72px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(10,22,40,0.9); backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.nav-logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; color: var(--pure-white); }
+.nav-logo-icon { width: 36px; height: 36px; background: var(--orange); border-radius: 8px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 16px rgba(255,107,43,0.4); }
+.nav-links { display: flex; align-items: center; gap: 36px; }
+.nav-link { font-size: 0.875rem; font-weight: 500; color: var(--slate-200); letter-spacing: 0.01em; transition: var(--transition); position: relative; }
+.nav-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: var(--orange); transition: var(--transition); }
+.nav-link:hover { color: var(--pure-white); }
+.nav-link:hover::after, .nav-link.active::after { width: 100%; }
+.nav-link.active { color: var(--pure-white); }
+.nav-actions { display: flex; align-items: center; gap: 16px; }
+.nav-toggle { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; background: none; border: none; }
+.nav-toggle span { width: 24px; height: 2px; background: var(--white); border-radius: 2px; display: block; }
+.mobile-nav { display: none; position: fixed; top: 72px; left: 0; right: 0; background: rgba(6,13,26,0.98); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 24px; z-index: 999; flex-direction: column; gap: 4px; backdrop-filter: blur(20px); }
+.mobile-nav.open { display: flex; }
+.mobile-nav-link { padding: 14px 16px; font-family: var(--font-display); font-weight: 600; color: var(--slate-200); border-radius: var(--radius-sm); transition: var(--transition); }
+.mobile-nav-link:hover { background: rgba(255,255,255,0.05); color: var(--white); }
+
+/* =============================================
+   PAGE HEADER / HERO
+   ============================================= */
+.page-hero {
+  padding: 140px 0 80px;
+  background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--navy-800) 100%);
+  position: relative;
+  overflow: hidden;
+}
+.page-hero::before {
+  content: ''; position: absolute; top: -150px; right: -150px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(255,107,43,0.07) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.breadcrumb {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.8rem; color: var(--slate-300);
+  margin-bottom: 24px;
+  font-family: var(--font-display);
+}
+.breadcrumb-sep { color: var(--navy-500); }
+.breadcrumb a { color: var(--slate-300); transition: var(--transition); }
+.breadcrumb a:hover { color: var(--white); }
+.breadcrumb span { color: var(--orange); }
+
+.page-hero-inner {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;
+}
+.page-hero-content {}
+.page-hero-title { margin: 16px 0 20px; }
+.page-hero-visual {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+.hero-stat-card {
+  background: var(--navy-800); border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius-md); padding: 20px 18px;
+  transition: var(--transition);
+}
+.hero-stat-card:hover { border-color: rgba(255,107,43,0.25); transform: translateY(-2px); }
+.hero-stat-card:first-child { grid-column: 1 / -1; }
+.hero-stat-num { font-family: var(--font-display); font-size: 2rem; font-weight: 800; color: var(--orange); line-height: 1; margin-bottom: 4px; }
+.hero-stat-label { font-size: 0.8rem; color: var(--slate-300); }
+
+/* =============================================
+   SERVICE DETAIL CARDS
+   ============================================= */
+.services-list { display: flex; flex-direction: column; gap: 32px; }
+
+.service-detail {
+  background: var(--navy-800);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: var(--transition);
+  display: grid;
+  grid-template-columns: 280px 1fr;
+}
+.service-detail:hover { border-color: rgba(255,107,43,0.2); box-shadow: var(--shadow-card); }
+.service-detail:nth-child(even) { grid-template-columns: 1fr 280px; }
+.service-detail:nth-child(even) .service-detail-visual { order: 2; }
+.service-detail:nth-child(even) .service-detail-body { order: 1; }
+
+.service-detail-visual {
+  background: linear-gradient(135deg, var(--navy-700) 0%, var(--navy-600) 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 40px 32px; text-align: center;
+  position: relative; overflow: hidden; gap: 20px;
+}
+.service-detail-visual::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 40%, rgba(255,107,43,0.12) 0%, transparent 65%);
+}
+.service-detail-icon {
+  width: 80px; height: 80px;
+  background: var(--orange-dim); border: 1px solid rgba(255,107,43,0.25);
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; z-index: 1;
+}
+.service-detail-icon svg { width: 36px; height: 36px; color: var(--orange); }
+.service-detail-badge {
+  padding: 6px 14px; border-radius: 100px;
+  font-size: 0.7rem; font-family: var(--font-display); font-weight: 700; letter-spacing: 0.06em;
+  position: relative; z-index: 1;
+}
+
+.service-detail-body { padding: 40px 40px; }
+.service-detail-num {
+  font-family: var(--font-display); font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--orange); margin-bottom: 10px;
+}
+.service-detail-title { font-size: 1.4rem; font-weight: 700; color: var(--pure-white); margin-bottom: 14px; letter-spacing: -0.02em; }
+.service-detail-desc { font-size: 0.9rem; color: var(--slate-300); line-height: 1.7; margin-bottom: 24px; }
+
+.feature-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
+.feature-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 0.8rem; color: var(--slate-200); line-height: 1.45;
+}
+.feature-check {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--green-dim); border: 1px solid rgba(0,200,150,0.3);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+}
+.feature-check svg { width: 10px; height: 10px; color: var(--green); }
+
+.service-detail-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* =============================================
+   WHY GEOTRACK PRO STRIP
+   ============================================= */
+.why-section {
+  background: var(--navy-950);
+  padding: 80px 0;
+}
+.why-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+  background: rgba(255,255,255,0.06);
+  border-radius: var(--radius-md); overflow: hidden;
+  margin-top: 48px;
+}
+.why-item {
+  background: var(--navy-800); padding: 36px 28px; text-align: center;
+  transition: var(--transition);
+}
+.why-item:hover { background: var(--navy-700); }
+.why-icon {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--orange-dim); border: 1px solid rgba(255,107,43,0.2);
+  display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
+}
+.why-icon svg { width: 24px; height: 24px; color: var(--orange); }
+.why-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--pure-white); margin-bottom: 8px; }
+.why-desc { font-size: 0.82rem; color: var(--slate-300); line-height: 1.6; }
+
+/* =============================================
+   PRICING TEASER
+   ============================================= */
+.pricing-section { background: var(--navy-900); }
+.pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
+.pricing-card {
+  background: var(--navy-800); border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius-md); padding: 36px 28px; position: relative; transition: var(--transition);
+}
+.pricing-card.featured {
+  border-color: rgba(255,107,43,0.4);
+  background: linear-gradient(135deg, var(--navy-700) 0%, var(--navy-800) 100%);
+}
+.pricing-card.featured::before {
+  content: 'Most Popular'; position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+  background: var(--orange); color: var(--pure-white);
+  font-family: var(--font-display); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 5px 16px; border-radius: 100px;
+}
+.pricing-card:hover:not(.featured) { border-color: rgba(255,255,255,0.15); transform: translateY(-3px); }
+.pricing-card.featured { transform: scale(1.03); }
+.pricing-tier { font-family: var(--font-display); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--slate-300); margin-bottom: 8px; }
+.pricing-name { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; color: var(--pure-white); margin-bottom: 12px; }
+.pricing-price { font-family: var(--font-display); font-size: 2.4rem; font-weight: 800; color: var(--pure-white); line-height: 1; margin-bottom: 4px; }
+.pricing-price span { font-size: 1rem; color: var(--slate-300); font-weight: 400; }
+.pricing-desc { font-size: 0.82rem; color: var(--slate-300); margin-bottom: 24px; line-height: 1.5; }
+.pricing-divider { height: 1px; background: rgba(255,255,255,0.07); margin: 20px 0; }
+.pricing-features { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.pricing-feature { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: var(--slate-200); }
+.pricing-feature-icon { width: 16px; height: 16px; flex-shrink: 0; }
+.pricing-feature-icon.yes { color: var(--green); }
+.pricing-feature-icon.no { color: var(--navy-500); }
+
+/* =============================================
+   CTA
+   ============================================= */
+.cta-strip {
+  background: linear-gradient(135deg, var(--navy-700) 0%, var(--navy-800) 100%);
+  padding: 64px 0; text-align: center; position: relative; overflow: hidden;
+}
+.cta-strip::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center top, rgba(255,107,43,0.1) 0%, transparent 60%);
+}
+.cta-strip-inner { position: relative; z-index: 1; max-width: 580px; margin: 0 auto; }
+.cta-strip-btns { display: flex; gap: 16px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+
+/* Footer */
+.footer { background: var(--navy-950); border-top: 1px solid rgba(255,255,255,0.06); padding: 64px 0 28px; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+.footer-col-title { font-family: var(--font-display); font-size: 0.8rem; font-weight: 700; color: var(--pure-white); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 20px; }
+.footer-links { display: flex; flex-direction: column; gap: 10px; }
+.footer-link { font-size: 0.875rem; color: var(--slate-300); transition: var(--transition); }
+.footer-link:hover { color: var(--white); padding-left: 4px; }
+.footer-brand-desc { font-size: 0.875rem; color: var(--slate-300); line-height: 1.75; margin: 16px 0 24px; max-width: 280px; }
+.footer-contact-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.footer-contact-item svg { width: 16px; height: 16px; color: var(--orange); flex-shrink: 0; margin-top: 2px; }
+.footer-contact-text { font-size: 0.875rem; color: var(--slate-300); line-height: 1.5; }
+.footer-bottom { padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: space-between; }
+.footer-copy { font-size: 0.8rem; color: var(--slate-300); }
+.footer-legal { display: flex; gap: 24px; }
+.footer-legal a { font-size: 0.8rem; color: var(--slate-300); transition: var(--transition); }
+.footer-legal a:hover { color: var(--white); }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--navy-950); }
+::-webkit-scrollbar-thumb { background: var(--navy-500); border-radius: 3px; }
+
+@media (max-width: 1024px) {
+  .service-detail, .service-detail:nth-child(even) { grid-template-columns: 1fr; }
+  .service-detail:nth-child(even) .service-detail-visual,
+  .service-detail:nth-child(even) .service-detail-body { order: unset; }
+  .service-detail-visual { min-height: 160px; flex-direction: row; justify-content: flex-start; padding: 28px 32px; gap: 20px; }
+  .why-grid { grid-template-columns: repeat(2, 1fr); }
+  .pricing-grid { grid-template-columns: 1fr; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .pricing-card.featured { transform: none; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+}
+@media (max-width: 768px) {
+  .nav-links, .nav-actions { display: none; }
+  .nav-toggle { display: flex; }
+  .page-hero-inner { grid-template-columns: 1fr; }
+  .page-hero-visual { grid-template-columns: 1fr 1fr; }
+  .page-hero-visual .hero-stat-card:first-child { grid-column: 1; }
+  .feature-list { grid-template-columns: 1fr; }
+  .why-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .nav { padding: 0 16px; }
+  .container { padding: 0 16px; }
+  .page-hero { padding: 120px 0 60px; }
+  .service-detail-body { padding: 28px 24px; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .footer-bottom { flex-direction: column; gap: 16px; }
+  .footer-legal { flex-wrap: wrap; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    </div>
+    GeoTrack<span style="color:var(--orange)">Pro</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="services.html" class="nav-link active">Services</a></li>
+    <li><a href="catalog.html" class="nav-link">Products</a></li>
+    <li><a href="dashboard.html" class="nav-link">Solutions</a></li>
+    <li><a href="#" class="nav-link">Blog</a></li>
+    <li><a href="#" class="nav-link">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="#" class="btn btn-ghost btn-sm">Sign In</a>
+    <a href="#" class="btn btn-primary btn-sm">Get Demo</a>
+  </div>
+  <button class="nav-toggle" onclick="document.querySelector('.mobile-nav').classList.toggle('open')" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<nav class="mobile-nav">
+  <a href="services.html" class="mobile-nav-link">Services</a>
+  <a href="catalog.html" class="mobile-nav-link">Products</a>
+  <a href="dashboard.html" class="mobile-nav-link">Solutions</a>
+  <a href="#" class="mobile-nav-link">Blog</a>
+  <a href="#" class="mobile-nav-link">Contact</a>
+</nav>
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span class="breadcrumb-sep">/</span>
+      <span>Services</span>
+    </div>
+    <div class="page-hero-inner">
+      <div class="page-hero-content">
+        <span class="label">What We Offer</span>
+        <h1 class="display-xl page-hero-title">
+          Fleet Telematics <br>Built for the <span style="color:var(--orange)">Real World</span>
+        </h1>
+        <p class="body-lg" style="max-width:480px; margin-bottom:32px;">
+          Six specialized service areas covering every facet of fleet visibility — from basic GPS tracking to full-spectrum fuel analytics and agricultural machinery management.
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="#services-list" class="btn btn-primary">Explore Services</a>
+          <a href="#" class="btn btn-ghost">Speak to an Expert</a>
+        </div>
+      </div>
+      <div class="page-hero-visual">
+        <div class="hero-stat-card">
+          <div class="hero-stat-num">22%</div>
+          <div class="hero-stat-label">Average fuel cost reduction in year one</div>
+        </div>
+        <div class="hero-stat-card">
+          <div class="hero-stat-num">6h</div>
+          <div class="hero-stat-label">Typical onboarding time</div>
+        </div>
+        <div class="hero-stat-card">
+          <div class="hero-stat-num">48h</div>
+          <div class="hero-stat-label">Hardware installation guarantee</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES DETAIL LIST -->
+<section class="section" id="services-list" style="background: var(--navy-900);">
+  <div class="container">
+    <div class="services-list">
+
+      <!-- 1. Fleet Monitoring -->
+      <div class="service-detail">
+        <div class="service-detail-visual">
+          <div class="service-detail-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 5v4h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+            </svg>
+          </div>
+          <div class="service-detail-badge" style="background:var(--orange-dim); color:var(--orange); border:1px solid rgba(255,107,43,0.3);">Core Service</div>
+        </div>
+        <div class="service-detail-body">
+          <div class="service-detail-num">01 — Fleet Monitoring</div>
+          <h2 class="service-detail-title">Real-Time Fleet Monitoring</h2>
+          <p class="service-detail-desc">
+            Full-spectrum visibility into every vehicle in your operation — trucks, vans, trailers, and specialist vehicles — updated every 30 seconds via 4G LTE. Our platform aggregates live position, speed, heading, and engine status into a single command center accessible from any device.
+          </p>
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Live GPS position updates every 30s
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Geofence entry/exit notifications
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Route history replay (90 days)
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Speed limit breach alerts
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Driver identification via iButton
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Customizable alert rules
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              SMS + email + push notifications
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              REST API for ERP integration
+            </div>
+          </div>
+          <div class="service-detail-actions">
+            <a href="#" class="btn btn-primary">Request Installation</a>
+            <a href="#" class="btn btn-outline-orange">Download Spec Sheet</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Fuel Control -->
+      <div class="service-detail">
+        <div class="service-detail-visual">
+          <div class="service-detail-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 22V8l9-6 9 6v14H3z"/><path d="M9 22V12h6v10"/><path d="M3 11h18"/>
+            </svg>
+          </div>
+          <div class="service-detail-badge" style="background:var(--green-dim); color:var(--green); border:1px solid rgba(0,200,150,0.3);">High ROI</div>
+        </div>
+        <div class="service-detail-body">
+          <div class="service-detail-num">02 — Fuel Control</div>
+          <h2 class="service-detail-title">Fuel Monitoring & Anti-Theft Systems</h2>
+          <p class="service-detail-desc">
+            Fuel theft and inefficiency are the silent profit-killers of any fleet. Our CAN-bus connected and flow-meter fuel sensors provide sub-1% accuracy measurement of tank levels and consumption per trip. Paired with our analytics engine, operators see immediate ROI — typically 15–25% fuel savings in the first year.
+          </p>
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              CAN-bus and analog fuel sensors
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Tank drain detection within 5 min
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Refuel event logging & verification
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              L/100km per driver per route
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Multi-tank support (primary + aux)
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Monthly fuel cost reports (PDF)
+            </div>
+          </div>
+          <div class="service-detail-actions">
+            <a href="#" class="btn btn-primary">Schedule Assessment</a>
+            <a href="#" class="btn btn-outline-orange">See Case Study</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Agricultural -->
+      <div class="service-detail">
+        <div class="service-detail-visual">
+          <div class="service-detail-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="service-detail-badge" style="background:rgba(255,184,48,0.1); color:var(--yellow-warn); border:1px solid rgba(255,184,48,0.25);">Seasonal Specialist</div>
+        </div>
+        <div class="service-detail-body">
+          <div class="service-detail-num">03 — Agricultural Tracking</div>
+          <h2 class="service-detail-title">Agricultural Machinery Management</h2>
+          <p class="service-detail-desc">
+            Farm equipment operates in areas without cell coverage, across hundreds of hectares, and under harsh conditions. Our ruggedized trackers with satellite fallback keep every combine, tractor, and sprayer visible. Field coverage mapping shows exactly what ground has been worked — eliminates overlaps and missed patches.
+          </p>
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              4G + satellite fallback coverage
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Field coverage heat map
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Engine hour & PTO hour logging
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Maintenance scheduling by hours
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              IP67-rated hardware
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Seasonal usage reporting
+            </div>
+          </div>
+          <div class="service-detail-actions">
+            <a href="#" class="btn btn-primary">Request Demo</a>
+            <a href="#" class="btn btn-outline-orange">Agri Spec Sheet</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Passenger Transport -->
+      <div class="service-detail">
+        <div class="service-detail-visual">
+          <div class="service-detail-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <div class="service-detail-badge" style="background:var(--orange-dim); color:var(--orange); border:1px solid rgba(255,107,43,0.3);">Safety Focused</div>
+        </div>
+        <div class="service-detail-body">
+          <div class="service-detail-num">04 — Passenger Transport</div>
+          <h2 class="service-detail-title">Passenger Vehicle & Bus Tracking</h2>
+          <p class="service-detail-desc">
+            Managing school buses, corporate shuttles, or taxi fleets requires safety and accountability at every level. Our passenger transport module adds driver behavior scoring, real-time route deviation alerts, and a parent-facing live tracking portal — reducing liability and improving service reliability.
+          </p>
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Live passenger-facing tracking page
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Driver behavior score (0–100)
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Harsh braking/acceleration alerts
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Schedule vs actual adherence
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Stop arrival/departure logging
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Cabin camera integration
+            </div>
+          </div>
+          <div class="service-detail-actions">
+            <a href="#" class="btn btn-primary">Get Started</a>
+            <a href="#" class="btn btn-outline-orange">School Bus Solution</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. GPS Installation -->
+      <div class="service-detail">
+        <div class="service-detail-visual">
+          <div class="service-detail-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
+          </div>
+          <div class="service-detail-badge" style="background:var(--green-dim); color:var(--green); border:1px solid rgba(0,200,150,0.3);">Nationwide</div>
+        </div>
+        <div class="service-detail-body">
+          <div class="service-detail-num">05 — GPS Installation</div>
+          <h2 class="service-detail-title">Professional Installation & Maintenance</h2>
+          <p class="service-detail-desc">
+            Incorrect installation voids warranties and produces inaccurate data. Our certified technicians operate across 40+ cities and perform hardwired installations with concealed routing for tamper resistance. All installations include remote diagnostics, a 12-month hardware warranty, and priority support.
+          </p>
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Certified technicians, 40+ cities
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              30-min per unit fleet installs
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              12-month hardware warranty
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Remote diagnostics included
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Anti-tamper concealed routing
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Mobile service units for depots
+            </div>
+          </div>
+          <div class="service-detail-actions">
+            <a href="#" class="btn btn-primary">Book Installation</a>
+            <a href="#" class="btn btn-outline-orange">Coverage Map</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Analytics -->
+      <div class="service-detail">
+        <div class="service-detail-visual">
+          <div class="service-detail-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+            </svg>
+          </div>
+          <div class="service-detail-badge" style="background:var(--orange-dim); color:var(--orange); border:1px solid rgba(255,107,43,0.3);">Enterprise</div>
+        </div>
+        <div class="service-detail-body">
+          <div class="service-detail-num">06 — Analytics & Reporting</div>
+          <h2 class="service-detail-title">Fleet Analytics & Custom Reporting</h2>
+          <p class="service-detail-desc">
+            Raw tracking data only becomes valuable when it's organized into actionable insights. GeoTrack Pro's analytics engine produces automated daily, weekly, and monthly reports covering cost-per-km, driver rankings, idle time analysis, and predictive maintenance schedules — delivered directly to your inbox or ERP system.
+          </p>
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Automated PDF & Excel exports
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Cost-per-km per vehicle/driver
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Driver efficiency league table
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Custom KPI dashboards
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              Predictive maintenance calendar
+            </div>
+            <div class="feature-item">
+              <div class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+              ERP/SAP data export via API
+            </div>
+          </div>
+          <div class="service-detail-actions">
+            <a href="dashboard.html" class="btn btn-primary">See Dashboard Preview</a>
+            <a href="#" class="btn btn-outline-orange">Sample Report (PDF)</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- WHY GEOTRACK PRO -->
+<section class="why-section">
+  <div class="container">
+    <div style="text-align:center; max-width:520px; margin:0 auto;">
+      <span class="label">Our Advantage</span>
+      <h2 class="display-lg" style="margin-top:12px; color:var(--pure-white);">Why 500+ Companies Choose Us</h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-item">
+        <div class="why-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="why-title">24/7 Support</div>
+        <div class="why-desc">Dedicated account managers and technical support available around the clock for enterprise clients.</div>
+      </div>
+      <div class="why-item">
+        <div class="why-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="why-title">ISO 27001 Security</div>
+        <div class="why-desc">Your fleet data is encrypted in transit and at rest. GDPR compliant with full data residency options.</div>
+      </div>
+      <div class="why-item">
+        <div class="why-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        </div>
+        <div class="why-title">Open API</div>
+        <div class="why-desc">Full REST API access for integration with existing ERP, TMS, and dispatch systems. Wialon-compatible.</div>
+      </div>
+      <div class="why-item">
+        <div class="why-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div class="why-title">99.8% Uptime SLA</div>
+        <div class="why-desc">Redundant cloud infrastructure across 3 data centers ensures your tracking data is always available.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING TEASER -->
+<section class="pricing-section section">
+  <div class="container">
+    <div style="text-align:center; max-width:520px; margin:0 auto;">
+      <span class="label">Transparent Pricing</span>
+      <h2 class="display-lg" style="margin-top:12px; color:var(--pure-white);">Simple Per-Vehicle Pricing</h2>
+      <p class="body-md" style="margin-top:12px;">No hidden fees. Scale up or down monthly. Hardware sold separately.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="pricing-tier">Starter</div>
+        <div class="pricing-name">Basic Tracking</div>
+        <div class="pricing-price">$9<span>/vehicle/mo</span></div>
+        <div class="pricing-desc">For small fleets who need reliable GPS without complexity.</div>
+        <div class="pricing-divider"></div>
+        <div class="pricing-features">
+          <div class="pricing-feature">
+            <svg class="pricing-feature-icon yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Live GPS tracking
+          </div>
+          <div class="pricing-feature">
+            <svg class="pricing-feature-icon yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            30-day route history
+          </div>
+          <div class="pricing-feature">
+            <svg class="pricing-feature-icon yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Basic geofences (5)
+          </div>
+          <div class="pricing-feature">
+            <svg class="pricing-feature-icon no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <span style="color:var(--slate-300);">Fuel monitoring</span>
+          </div>
+          <div class="pricing-feature">
+            <svg class="pricing-feature-icon no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <span style="color:var(--slate-300);">API access</span>
+          </div>
+        </div>
+        <a href="#" class="btn btn-ghost" style="width:100%; justify-content:center;">Get Started</a>
+      </div>
+
+      <div class="pricing-card featured">
+        <div class="pricing-tier">Professional</div>
+        <div class="pricing-name">Full Telematics</div>
+        <div class="pricing-price">$19<span>/vehicle/mo</span></div>
+        <div class="pricing-desc">Everything a growing fleet needs — tracking, fuel, driver scoring, and reports.</div>
+        <div class="pricing-divider"></div>
+        <div class="pricing-features">
+          <div class="pricing-feature">
+            <svg class="pricing-feature-icon yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Everything in Starter
+          </div>
+          <div class="pricing-feature">
+            <svg class="pricing-feature-icon yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            90-day route history
+          </div>
+          <div class="pricing-feature">
+            <svg class="pricing-feature-icon yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Fuel sensor integration
+          </div>
+          <div class="pricing-feature">
+            <svg class="pricing-feature-icon yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Driver behavior scoring
+          </div>
+          <div class="pricing-feature">
+            <svg class="pricing-feature-icon yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Automated PDF reports
+          </div>
+        </div>
+        <a href="#" class="btn btn-primary" style="width:100%; justify-content:center;">Start Free Trial</a>
+      </div>
+
+      <div class="pricing-card">
+        <div class="pricing-tier">Enterprise</div>
+        <div class="pricing-name">Command Center</div>
+        <div class="pricing-price" style="font-size:1.8rem;">Custom</div>
+        <div class="pricing-desc">Dedicated infrastructure, SLA guarantees, and white-label options for large operators.</div>
+        <div class="pricing-divider"></div>
+        <div class="pricing-features">
+          <div class="pricing-feature">
+            <svg class="pricing-feature-icon yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Everything in Professional
+          </div>
+          <div class="pricing-feature">
+            <svg class="pricing-feature-icon yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Unlimited data retention
+          </div>
+          <div class="pricing-feature">
+            <svg class="pricing-feature-icon yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Full REST API access
+          </div>
+          <div class="pricing-feature">
+            <svg class="pricing-feature-icon yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Dedicated account manager
+          </div>
+          <div class="pricing-feature">
+            <svg class="pricing-feature-icon yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            SLA 99.9% uptime guarantee
+          </div>
+        </div>
+        <a href="#" class="btn btn-ghost" style="width:100%; justify-content:center;">Contact Sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA STRIP -->
+<div class="cta-strip">
+  <div class="container">
+    <div class="cta-strip-inner">
+      <span class="label">Ready to Begin?</span>
+      <h2 class="display-md" style="color:var(--pure-white); margin:12px 0 8px;">Start Your Free 14-Day Trial</h2>
+      <p class="body-md">No contract, no credit card. Your fleet on the map within 48 hours.</p>
+      <div class="cta-strip-btns">
+        <a href="#" class="btn btn-primary btn-lg">Start Free Trial</a>
+        <a href="#" class="btn btn-ghost btn-lg">Book a Demo</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="index.html" class="nav-logo" style="margin-bottom:0;">
+          <div class="nav-logo-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          GeoTrack<span style="color:var(--orange)">Pro</span>
+        </a>
+        <p class="footer-brand-desc">Professional GPS fleet monitoring and telematics platform. Serving logistics, agriculture, transportation, and enterprise clients since 2009.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Services</div>
+        <ul class="footer-links">
+          <li><a href="#" class="footer-link">Fleet Monitoring</a></li>
+          <li><a href="#" class="footer-link">Fuel Control</a></li>
+          <li><a href="#" class="footer-link">Agricultural Tracking</a></li>
+          <li><a href="#" class="footer-link">GPS Installation</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Products</div>
+        <ul class="footer-links">
+          <li><a href="catalog.html" class="footer-link">GPS Trackers</a></li>
+          <li><a href="catalog.html" class="footer-link">Fuel Sensors</a></li>
+          <li><a href="catalog.html" class="footer-link">Dash Cameras</a></li>
+          <li><a href="catalog.html" class="footer-link">IoT Gateways</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Contact</div>
+        <div class="footer-contact-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.72A16 16 0 0 0 16 16.79l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span class="footer-contact-text">+380 44 123 4567</span>
+        </div>
+        <div class="footer-contact-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span class="footer-contact-text">info@geotrackpro.com</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 GeoTrack Pro. All rights reserved.</span>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

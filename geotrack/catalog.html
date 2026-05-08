@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Catalog — GeoTrack Pro GPS Equipment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy-950: #060D1A; --navy-900: #0A1628; --navy-800: #0F1E38;
+  --navy-700: #1B2E4B; --navy-600: #243858; --navy-500: #2E4A70; --navy-400: #3D5F8A;
+  --slate-300: #7A90A8; --slate-200: #A8BDD0; --slate-100: #D4E1EE;
+  --white: #F4F8FC; --pure-white: #FFFFFF;
+  --orange: #FF6B2B; --orange-light: #FF8C5A; --orange-dim: rgba(255,107,43,0.12);
+  --green: #00C896; --green-dim: rgba(0,200,150,0.12);
+  --yellow-warn: #FFB830; --red-alert: #FF3D57;
+  --font-display: 'Syne', sans-serif; --font-body: 'DM Sans', sans-serif;
+  --radius-sm: 6px; --radius-md: 12px; --radius-lg: 20px;
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.3);
+  --shadow-glow-orange: 0 0 30px rgba(255,107,43,0.25);
+  --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-body); background: var(--navy-900); color: var(--white); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+body::before { content: ''; position: fixed; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px); background-size: 48px 48px; pointer-events: none; z-index: 0; }
+a { text-decoration: none; color: inherit; } ul { list-style: none; }
+h1,h2,h3,h4 { font-family: var(--font-display); line-height: 1.1; }
+.label { font-family: var(--font-display); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--orange); }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: var(--radius-sm); font-family: var(--font-display); font-size: 0.82rem; font-weight: 600; letter-spacing: 0.02em; cursor: pointer; border: none; transition: var(--transition); white-space: nowrap; }
+.btn-primary { background: var(--orange); color: var(--pure-white); }
+.btn-primary:hover { background: var(--orange-light); transform: translateY(-1px); box-shadow: var(--shadow-glow-orange); }
+.btn-ghost { background: transparent; color: var(--white); border: 1.5px solid rgba(255,255,255,0.18); }
+.btn-ghost:hover { border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.05); }
+.btn-ghost-orange { background: transparent; color: var(--orange); border: 1.5px solid rgba(255,107,43,0.3); }
+.btn-ghost-orange:hover { background: var(--orange-dim); border-color: var(--orange); }
+.btn-sm { padding: 8px 14px; font-size: 0.75rem; }
+.container { max-width: 1300px; margin: 0 auto; padding: 0 24px; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+
+/* NAV */
+.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 0 40px; height: 72px; display: flex; align-items: center; justify-content: space-between; background: rgba(10,22,40,0.9); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.06); }
+.nav-logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; color: var(--pure-white); }
+.nav-logo-icon { width: 36px; height: 36px; background: var(--orange); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.nav-links { display: flex; align-items: center; gap: 36px; }
+.nav-link { font-size: 0.875rem; font-weight: 500; color: var(--slate-200); transition: var(--transition); position: relative; }
+.nav-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: var(--orange); transition: var(--transition); }
+.nav-link:hover { color: var(--pure-white); }
+.nav-link:hover::after, .nav-link.active::after { width: 100%; }
+.nav-link.active { color: var(--pure-white); }
+.nav-actions { display: flex; align-items: center; gap: 16px; }
+.nav-toggle { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; background: none; border: none; }
+.nav-toggle span { width: 24px; height: 2px; background: var(--white); border-radius: 2px; display: block; }
+.mobile-nav { display: none; position: fixed; top: 72px; left: 0; right: 0; background: rgba(6,13,26,0.98); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 24px; z-index: 999; flex-direction: column; gap: 4px; backdrop-filter: blur(20px); }
+.mobile-nav.open { display: flex; }
+.mobile-nav-link { padding: 14px 16px; font-family: var(--font-display); font-weight: 600; color: var(--slate-200); border-radius: var(--radius-sm); transition: var(--transition); }
+.mobile-nav-link:hover { background: rgba(255,255,255,0.05); color: var(--white); }
+
+/* PAGE HEADER */
+.page-header {
+  padding: 120px 0 48px;
+  background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 100%);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--slate-300); margin-bottom: 20px; font-family: var(--font-display); }
+.breadcrumb a { color: var(--slate-300); transition: var(--transition); }
+.breadcrumb a:hover { color: var(--white); }
+
+/* LAYOUT: sidebar + grid */
+.catalog-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 32px;
+  padding: 40px 0 80px;
+  align-items: start;
+}
+
+/* FILTER SIDEBAR */
+.filter-sidebar {
+  background: var(--navy-800);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  position: sticky;
+  top: 88px;
+}
+.filter-section { margin-bottom: 28px; }
+.filter-section:last-child { margin-bottom: 0; }
+.filter-title {
+  font-family: var(--font-display); font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--slate-300);
+  margin-bottom: 14px; padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.filter-options { display: flex; flex-direction: column; gap: 8px; }
+.filter-opt {
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer; padding: 6px 8px; border-radius: var(--radius-sm);
+  transition: var(--transition);
+}
+.filter-opt:hover { background: rgba(255,255,255,0.04); }
+.filter-checkbox {
+  width: 16px; height: 16px; border-radius: 4px;
+  border: 1.5px solid rgba(255,255,255,0.2);
+  background: transparent; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: var(--transition);
+}
+.filter-opt.checked .filter-checkbox {
+  background: var(--orange); border-color: var(--orange);
+}
+.filter-opt.checked .filter-checkbox::after {
+  content: ''; width: 8px; height: 5px;
+  border-left: 2px solid white; border-bottom: 2px solid white;
+  transform: rotate(-45deg) translateY(-1px);
+}
+.filter-opt-label { font-size: 0.85rem; color: var(--slate-200); transition: var(--transition); }
+.filter-opt.checked .filter-opt-label { color: var(--pure-white); }
+.filter-opt-count { margin-left: auto; font-size: 0.72rem; color: var(--slate-300); background: rgba(255,255,255,0.06); padding: 2px 7px; border-radius: 100px; }
+
+/* Price range slider visual */
+.price-slider-track {
+  width: 100%; height: 4px; background: var(--navy-600);
+  border-radius: 2px; position: relative; margin: 20px 0 12px;
+}
+.price-slider-fill {
+  position: absolute; height: 100%; background: var(--orange);
+  left: 10%; right: 30%; border-radius: 2px;
+}
+.price-slider-handle {
+  position: absolute; width: 14px; height: 14px;
+  background: var(--orange); border: 2px solid var(--navy-800);
+  border-radius: 50%; top: 50%; transform: translateY(-50%);
+  cursor: pointer; box-shadow: 0 0 8px rgba(255,107,43,0.4);
+}
+.price-range-labels { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--slate-300); font-family: var(--font-display); font-weight: 600; }
+.filter-reset { width: 100%; padding: 10px; background: transparent; border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-sm); color: var(--slate-300); font-family: var(--font-display); font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: var(--transition); margin-top: 4px; }
+.filter-reset:hover { border-color: rgba(255,107,43,0.4); color: var(--orange); }
+
+/* CATALOG MAIN AREA */
+.catalog-main {}
+.catalog-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px; gap: 16px; flex-wrap: wrap;
+}
+.catalog-result-count { font-size: 0.85rem; color: var(--slate-300); }
+.catalog-result-count strong { color: var(--pure-white); font-family: var(--font-display); }
+
+.catalog-controls { display: flex; align-items: center; gap: 12px; }
+.sort-select {
+  background: var(--navy-800); border: 1px solid rgba(255,255,255,0.1);
+  color: var(--white); font-family: var(--font-body); font-size: 0.85rem;
+  padding: 9px 14px; border-radius: var(--radius-sm); outline: none;
+  cursor: pointer; transition: var(--transition);
+}
+.sort-select:focus { border-color: rgba(255,107,43,0.4); }
+
+.view-toggle { display: flex; gap: 4px; }
+.view-btn {
+  width: 36px; height: 36px; border-radius: var(--radius-sm);
+  background: var(--navy-800); border: 1px solid rgba(255,255,255,0.1);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: var(--transition);
+}
+.view-btn.active { background: var(--orange); border-color: var(--orange); }
+.view-btn svg { width: 16px; height: 16px; color: var(--slate-300); }
+.view-btn.active svg { color: var(--pure-white); }
+
+/* Active filters pills */
+.active-filters {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.filter-pill {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 12px; background: var(--orange-dim);
+  border: 1px solid rgba(255,107,43,0.25); border-radius: 100px;
+  font-size: 0.75rem; color: var(--orange); font-family: var(--font-display); font-weight: 600;
+  cursor: pointer; transition: var(--transition);
+}
+.filter-pill:hover { background: rgba(255,107,43,0.2); }
+.filter-pill-x { opacity: 0.7; }
+
+/* FEATURED BANNER */
+.featured-banner {
+  background: linear-gradient(135deg, var(--navy-700) 0%, var(--navy-600) 100%);
+  border: 1px solid rgba(255,107,43,0.2);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  display: flex; align-items: center; gap: 20px;
+}
+.featured-banner-badge {
+  padding: 5px 12px; background: var(--orange); color: white;
+  border-radius: 4px; font-family: var(--font-display); font-size: 0.68rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+}
+.featured-banner-text { font-size: 0.875rem; color: var(--slate-200); flex: 1; }
+.featured-banner-text strong { color: var(--pure-white); }
+
+/* PRODUCT GRID */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.product-card {
+  background: var(--navy-800);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: var(--transition);
+  display: flex; flex-direction: column;
+  position: relative;
+}
+.product-card:hover {
+  border-color: rgba(255,107,43,0.25);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
+}
+
+.product-badge {
+  position: absolute; top: 12px; left: 12px; z-index: 2;
+  padding: 4px 10px; border-radius: 4px;
+  font-size: 0.65rem; font-family: var(--font-display); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.badge-sale { background: var(--orange); color: white; }
+.badge-new { background: var(--green); color: var(--navy-900); }
+.badge-popular { background: var(--yellow-warn); color: var(--navy-900); }
+.badge-clearance { background: var(--red-alert); color: white; }
+
+.product-wishlist {
+  position: absolute; top: 12px; right: 12px; z-index: 2;
+  width: 30px; height: 30px; background: rgba(6,13,26,0.7);
+  border: 1px solid rgba(255,255,255,0.1); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: var(--transition);
+}
+.product-wishlist:hover { background: rgba(255,107,43,0.2); border-color: rgba(255,107,43,0.4); }
+.product-wishlist svg { width: 14px; height: 14px; color: var(--slate-300); }
+
+.product-image {
+  height: 150px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, var(--navy-700) 0%, var(--navy-600) 100%);
+}
+.product-image::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 60%, rgba(255,107,43,0.08), transparent 65%);
+}
+.product-image svg { width: 56px; height: 56px; color: var(--slate-300); opacity: 0.55; position: relative; z-index: 1; }
+.product-image-tag {
+  position: absolute; bottom: 8px; right: 8px;
+  background: rgba(6,13,26,0.7); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px; padding: 3px 8px;
+  font-size: 0.62rem; font-family: var(--font-display); font-weight: 600; color: var(--slate-300);
+}
+
+.product-body { padding: 18px 18px 20px; flex: 1; display: flex; flex-direction: column; }
+.product-category { font-size: 0.68rem; color: var(--orange); font-family: var(--font-display); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+.product-name { font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: var(--pure-white); margin-bottom: 3px; line-height: 1.25; }
+.product-model { font-size: 0.72rem; color: var(--slate-300); margin-bottom: 12px; }
+.product-specs { margin-bottom: 14px; flex: 1; }
+.product-spec { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--slate-300); margin-bottom: 4px; }
+.product-spec::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--orange); flex-shrink: 0; }
+
+.product-rating { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
+.stars { display: flex; gap: 2px; }
+.star-filled { color: var(--yellow-warn); font-size: 0.75rem; }
+.star-empty { color: var(--navy-500); font-size: 0.75rem; }
+.rating-count { font-size: 0.72rem; color: var(--slate-300); }
+
+.product-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.06);
+  gap: 10px;
+}
+.product-price-block {}
+.product-price { font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; color: var(--orange); line-height: 1; }
+.product-price-old { font-size: 0.75rem; color: var(--slate-300); text-decoration: line-through; margin-top: 2px; }
+.product-actions { display: flex; gap: 6px; }
+
+/* STOCK INDICATOR */
+.stock-indicator {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 0.68rem; font-family: var(--font-display); font-weight: 600;
+  margin-top: 4px;
+}
+.stock-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.in-stock { color: var(--green); }
+.in-stock .stock-dot { background: var(--green); }
+.low-stock { color: var(--yellow-warn); }
+.low-stock .stock-dot { background: var(--yellow-warn); }
+.out-stock { color: var(--red-alert); }
+.out-stock .stock-dot { background: var(--red-alert); }
+
+/* PAGINATION */
+.pagination {
+  display: flex; align-items: center; justify-content: center;
+  gap: 6px; margin-top: 40px;
+}
+.page-btn {
+  width: 38px; height: 38px; border-radius: var(--radius-sm);
+  background: var(--navy-800); border: 1px solid rgba(255,255,255,0.1);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 0.85rem; font-weight: 600;
+  color: var(--slate-300); cursor: pointer; transition: var(--transition);
+}
+.page-btn:hover { border-color: rgba(255,107,43,0.3); color: var(--orange); }
+.page-btn.active { background: var(--orange); border-color: var(--orange); color: white; }
+.page-btn.arrow { color: var(--slate-300); }
+.page-btn.arrow:hover { color: var(--orange); }
+
+/* COMPARE BAR */
+.compare-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 900;
+  background: rgba(6,13,26,0.97); border-top: 1px solid rgba(255,107,43,0.3);
+  padding: 16px 40px; display: flex; align-items: center; justify-content: space-between;
+  backdrop-filter: blur(20px); transform: translateY(100%); transition: var(--transition-slow);
+}
+.compare-bar.visible { transform: translateY(0); }
+.compare-items { display: flex; gap: 12px; }
+.compare-item {
+  padding: 8px 16px; background: var(--navy-700);
+  border: 1px solid rgba(255,107,43,0.2); border-radius: var(--radius-sm);
+  font-size: 0.8rem; font-family: var(--font-display); color: var(--white);
+  display: flex; align-items: center; gap: 8px;
+}
+.compare-item-x { cursor: pointer; color: var(--slate-300); }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--navy-950); }
+::-webkit-scrollbar-thumb { background: var(--navy-500); border-radius: 3px; }
+
+/* FOOTER (minimal) */
+.footer { background: var(--navy-950); border-top: 1px solid rgba(255,255,255,0.06); padding: 40px 0 28px; }
+.footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.footer-copy { font-size: 0.8rem; color: var(--slate-300); }
+.footer-links-row { display: flex; gap: 24px; }
+.footer-links-row a { font-size: 0.8rem; color: var(--slate-300); transition: var(--transition); }
+.footer-links-row a:hover { color: var(--white); }
+
+@media (max-width: 1100px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 900px) {
+  .nav-links, .nav-actions { display: none; } .nav-toggle { display: flex; }
+  .catalog-layout { grid-template-columns: 1fr; }
+  .filter-sidebar { position: static; display: none; }
+  .filter-sidebar.open { display: block; }
+  .product-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .nav { padding: 0 16px; } .container { padding: 0 16px; }
+  .product-grid { grid-template-columns: 1fr; }
+  .catalog-toolbar { flex-direction: column; align-items: flex-start; }
+  .featured-banner { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+    GeoTrack<span style="color:var(--orange)">Pro</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="services.html" class="nav-link">Services</a></li>
+    <li><a href="catalog.html" class="nav-link active">Products</a></li>
+    <li><a href="dashboard.html" class="nav-link">Solutions</a></li>
+    <li><a href="#" class="nav-link">Blog</a></li>
+    <li><a href="#" class="nav-link">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="#" class="btn btn-ghost btn-sm">Sign In</a>
+    <a href="#" class="btn btn-primary btn-sm">Get Demo</a>
+  </div>
+  <button class="nav-toggle" onclick="document.querySelector('.mobile-nav').classList.toggle('open')" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<nav class="mobile-nav">
+  <a href="services.html" class="mobile-nav-link">Services</a>
+  <a href="catalog.html" class="mobile-nav-link">Products</a>
+  <a href="dashboard.html" class="mobile-nav-link">Solutions</a>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span style="color:var(--navy-500)">/</span>
+      <span style="color:var(--orange)">Product Catalog</span>
+    </div>
+    <div class="flex-between" style="flex-wrap:wrap; gap:20px;">
+      <div>
+        <span class="label">GPS Hardware</span>
+        <h1 style="font-family:var(--font-display); font-size:clamp(1.8rem,3vw,2.8rem); font-weight:800; letter-spacing:-0.03em; color:var(--pure-white); margin-top:10px;">Professional Telematics Equipment</h1>
+        <p style="font-size:0.95rem; color:var(--slate-300); margin-top:10px; max-width:500px;">Hardware engineered for reliability in logistics, agriculture, and transport — compatible with the GeoTrack Pro platform and major third-party systems.</p>
+      </div>
+      <div style="display:flex; gap:12px; align-items:center;">
+        <button class="btn btn-ghost btn-sm" onclick="document.querySelector('.filter-sidebar').classList.toggle('open')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+          Filters
+        </button>
+        <a href="#" class="btn btn-primary btn-sm">Request Bulk Quote</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="catalog-layout">
+
+    <!-- FILTER SIDEBAR -->
+    <aside class="filter-sidebar">
+      <div class="filter-section">
+        <div class="filter-title">Category</div>
+        <div class="filter-options">
+          <label class="filter-opt checked">
+            <div class="filter-checkbox"></div>
+            <span class="filter-opt-label">GPS Trackers</span>
+            <span class="filter-opt-count">12</span>
+          </label>
+          <label class="filter-opt checked">
+            <div class="filter-checkbox"></div>
+            <span class="filter-opt-label">Fuel Sensors</span>
+            <span class="filter-opt-count">7</span>
+          </label>
+          <label class="filter-opt">
+            <div class="filter-checkbox"></div>
+            <span class="filter-opt-label">Dash Cameras</span>
+            <span class="filter-opt-count">9</span>
+          </label>
+          <label class="filter-opt">
+            <div class="filter-checkbox"></div>
+            <span class="filter-opt-label">IoT Gateways</span>
+            <span class="filter-opt-count">5</span>
+          </label>
+          <label class="filter-opt">
+            <div class="filter-checkbox"></div>
+            <span class="filter-opt-label">Accessories</span>
+            <span class="filter-opt-count">18</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-title">Price Range</div>
+        <div class="price-slider-track">
+          <div class="price-slider-fill"></div>
+          <div class="price-slider-handle" style="left:8%;"></div>
+          <div class="price-slider-handle" style="right:28%;"></div>
+        </div>
+        <div class="price-range-labels">
+          <span>$50</span>
+          <span>$280</span>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-title">Brand</div>
+        <div class="filter-options">
+          <label class="filter-opt checked">
+            <div class="filter-checkbox"></div>
+            <span class="filter-opt-label">GeoTrack OEM</span>
+            <span class="filter-opt-count">16</span>
+          </label>
+          <label class="filter-opt">
+            <div class="filter-checkbox"></div>
+            <span class="filter-opt-label">Teltonika</span>
+            <span class="filter-opt-count">8</span>
+          </label>
+          <label class="filter-opt">
+            <div class="filter-checkbox"></div>
+            <span class="filter-opt-label">Queclink</span>
+            <span class="filter-opt-count">5</span>
+          </label>
+          <label class="filter-opt">
+            <div class="filter-checkbox"></div>
+            <span class="filter-opt-label">Ruptela</span>
+            <span class="filter-opt-count">4</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-title">Connectivity</div>
+        <div class="filter-options">
+          <label class="filter-opt checked">
+            <div class="filter-checkbox"></div>
+            <span class="filter-opt-label">4G LTE</span>
+          </label>
+          <label class="filter-opt">
+            <div class="filter-checkbox"></div>
+            <span class="filter-opt-label">Satellite</span>
+          </label>
+          <label class="filter-opt">
+            <div class="filter-checkbox"></div>
+            <span class="filter-opt-label">Bluetooth</span>
+          </label>
+          <label class="filter-opt">
+            <div class="filter-checkbox"></div>
+            <span class="filter-opt-label">WiFi</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-title">Compatibility</div>
+        <div class="filter-options">
+          <label class="filter-opt checked">
+            <div class="filter-checkbox"></div>
+            <span class="filter-opt-label">GeoTrack Pro</span>
+          </label>
+          <label class="filter-opt">
+            <div class="filter-checkbox"></div>
+            <span class="filter-opt-label">Wialon</span>
+          </label>
+          <label class="filter-opt">
+            <div class="filter-checkbox"></div>
+            <span class="filter-opt-label">FLESPI</span>
+          </label>
+        </div>
+      </div>
+
+      <button class="filter-reset">Clear All Filters</button>
+    </aside>
+
+    <!-- CATALOG MAIN -->
+    <main class="catalog-main">
+
+      <!-- Toolbar -->
+      <div class="catalog-toolbar">
+        <div class="catalog-result-count">Showing <strong>19</strong> of 51 products</div>
+        <div class="catalog-controls">
+          <select class="sort-select">
+            <option>Sort: Featured</option>
+            <option>Price: Low to High</option>
+            <option>Price: High to Low</option>
+            <option>Best Sellers</option>
+            <option>Newest First</option>
+          </select>
+          <div class="view-toggle">
+            <div class="view-btn active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </div>
+            <div class="view-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active filter pills -->
+      <div class="active-filters">
+        <span style="font-size:0.75rem; color:var(--slate-300); font-family:var(--font-display); font-weight:600;">Active:</span>
+        <div class="filter-pill">GPS Trackers <span class="filter-pill-x">×</span></div>
+        <div class="filter-pill">Fuel Sensors <span class="filter-pill-x">×</span></div>
+        <div class="filter-pill">GeoTrack OEM <span class="filter-pill-x">×</span></div>
+        <div class="filter-pill">4G LTE <span class="filter-pill-x">×</span></div>
+        <div class="filter-pill">$50–$280 <span class="filter-pill-x">×</span></div>
+      </div>
+
+      <!-- Featured banner -->
+      <div class="featured-banner">
+        <div class="featured-banner-badge">Fleet Deal</div>
+        <div class="featured-banner-text">
+          <strong>Order 10+ units of any GT-series tracker</strong> and receive free installation at your depot. Valid through May 2025.
+        </div>
+        <a href="#" class="btn btn-primary btn-sm">Learn More</a>
+      </div>
+
+      <!-- Product Grid -->
+      <div class="product-grid">
+
+        <!-- Product 1 -->
+        <div class="product-card">
+          <div class="product-badge badge-popular">Best Seller</div>
+          <div class="product-wishlist">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </div>
+          <div class="product-image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <div class="product-image-tag">GT-4000</div>
+          </div>
+          <div class="product-body">
+            <div class="product-category">GPS Tracker</div>
+            <div class="product-name">GeoTracker GT-4000</div>
+            <div class="product-model">SKU: GT4000-4G-LTE</div>
+            <div class="product-specs">
+              <div class="product-spec">4G LTE Cat-1 + GPS + GLONASS</div>
+              <div class="product-spec">Update interval: 30s (configurable)</div>
+              <div class="product-spec">Internal 48h battery backup</div>
+              <div class="product-spec">IP54 rated enclosure</div>
+            </div>
+            <div class="product-rating">
+              <div class="stars"><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span></div>
+              <span class="rating-count">(148 reviews)</span>
+            </div>
+            <div class="product-footer">
+              <div class="product-price-block">
+                <div class="product-price">$149</div>
+                <div class="stock-indicator in-stock"><span class="stock-dot"></span>In Stock (83)</div>
+              </div>
+              <div class="product-actions">
+                <a href="product.html" class="btn btn-ghost-orange btn-sm">Details</a>
+                <button class="btn btn-primary btn-sm">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 2 -->
+        <div class="product-card">
+          <div class="product-badge badge-new">New</div>
+          <div class="product-wishlist">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </div>
+          <div class="product-image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            <div class="product-image-tag">FS-200</div>
+          </div>
+          <div class="product-body">
+            <div class="product-category">Fuel Sensor</div>
+            <div class="product-name">FuelSense Pro FS-200</div>
+            <div class="product-model">SKU: FS200-CANBUS-V2</div>
+            <div class="product-specs">
+              <div class="product-spec">CAN-bus + analog 0–5V input</div>
+              <div class="product-spec">Accuracy: ±0.5% full-scale</div>
+              <div class="product-spec">Anti-siphon tamper detection</div>
+              <div class="product-spec">Supports tanks up to 1,200L</div>
+            </div>
+            <div class="product-rating">
+              <div class="stars"><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-empty">★</span></div>
+              <span class="rating-count">(62 reviews)</span>
+            </div>
+            <div class="product-footer">
+              <div class="product-price-block">
+                <div class="product-price">$210</div>
+                <div class="stock-indicator in-stock"><span class="stock-dot"></span>In Stock (41)</div>
+              </div>
+              <div class="product-actions">
+                <a href="product.html" class="btn btn-ghost-orange btn-sm">Details</a>
+                <button class="btn btn-primary btn-sm">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 3 -->
+        <div class="product-card">
+          <div class="product-badge badge-sale">–20%</div>
+          <div class="product-wishlist">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </div>
+          <div class="product-image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            <div class="product-image-tag">DC-720</div>
+          </div>
+          <div class="product-body">
+            <div class="product-category">Dash Camera</div>
+            <div class="product-name">DashCam DC-720 Dual</div>
+            <div class="product-model">SKU: DC720-DUAL-HD</div>
+            <div class="product-specs">
+              <div class="product-spec">1080p front + 720p cabin</div>
+              <div class="product-spec">G-sensor incident lock</div>
+              <div class="product-spec">Live video streaming (4G)</div>
+              <div class="product-spec">Night vision infrared LEDs</div>
+            </div>
+            <div class="product-rating">
+              <div class="stars"><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span></div>
+              <span class="rating-count">(94 reviews)</span>
+            </div>
+            <div class="product-footer">
+              <div class="product-price-block">
+                <div class="product-price">$279 <span style="font-size:0.75rem; color:var(--slate-300); text-decoration:line-through; font-weight:400;">$349</span></div>
+                <div class="stock-indicator low-stock"><span class="stock-dot"></span>Low Stock (8)</div>
+              </div>
+              <div class="product-actions">
+                <a href="product.html" class="btn btn-ghost-orange btn-sm">Details</a>
+                <button class="btn btn-primary btn-sm">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 4 -->
+        <div class="product-card">
+          <div class="product-wishlist">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </div>
+          <div class="product-image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            <div class="product-image-tag">GW-100</div>
+          </div>
+          <div class="product-body">
+            <div class="product-category">IoT Gateway</div>
+            <div class="product-name">IoT Gateway GW-100</div>
+            <div class="product-model">SKU: GW100-4G-BT5</div>
+            <div class="product-specs">
+              <div class="product-spec">4G + Bluetooth 5.0 + WiFi 5</div>
+              <div class="product-spec">10 configurable sensor inputs</div>
+              <div class="product-spec">OBD-II + RS232 + RS485</div>
+              <div class="product-spec">Edge computing capability</div>
+            </div>
+            <div class="product-rating">
+              <div class="stars"><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-empty">★</span></div>
+              <span class="rating-count">(37 reviews)</span>
+            </div>
+            <div class="product-footer">
+              <div class="product-price-block">
+                <div class="product-price">$395</div>
+                <div class="stock-indicator in-stock"><span class="stock-dot"></span>In Stock (22)</div>
+              </div>
+              <div class="product-actions">
+                <a href="product.html" class="btn btn-ghost-orange btn-sm">Details</a>
+                <button class="btn btn-primary btn-sm">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 5 -->
+        <div class="product-card">
+          <div class="product-badge badge-new">New</div>
+          <div class="product-image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+            <div class="product-image-tag">GT-4500S</div>
+          </div>
+          <div class="product-body">
+            <div class="product-category">GPS Tracker</div>
+            <div class="product-name">GeoTracker GT-4500 Satellite</div>
+            <div class="product-model">SKU: GT4500-SAT-LTE</div>
+            <div class="product-specs">
+              <div class="product-spec">4G LTE + Iridium satellite</div>
+              <div class="product-spec">Global coverage, no dead zones</div>
+              <div class="product-spec">5-year internal battery option</div>
+              <div class="product-spec">IP67 rated, -40°C to +85°C</div>
+            </div>
+            <div class="product-rating">
+              <div class="stars"><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span></div>
+              <span class="rating-count">(19 reviews)</span>
+            </div>
+            <div class="product-footer">
+              <div class="product-price-block">
+                <div class="product-price">$349</div>
+                <div class="stock-indicator in-stock"><span class="stock-dot"></span>In Stock (14)</div>
+              </div>
+              <div class="product-actions">
+                <a href="product.html" class="btn btn-ghost-orange btn-sm">Details</a>
+                <button class="btn btn-primary btn-sm">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 6 -->
+        <div class="product-card">
+          <div class="product-badge badge-sale">–15%</div>
+          <div class="product-image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+            <div class="product-image-tag">FS-100</div>
+          </div>
+          <div class="product-body">
+            <div class="product-category">Fuel Sensor</div>
+            <div class="product-name">FuelSense Compact FS-100</div>
+            <div class="product-model">SKU: FS100-ANALOG</div>
+            <div class="product-specs">
+              <div class="product-spec">Analog 0–10V output</div>
+              <div class="product-spec">Accuracy: ±1% full-scale</div>
+              <div class="product-spec">Tanks up to 500L</div>
+              <div class="product-spec">Easy retrofit, no welding</div>
+            </div>
+            <div class="product-rating">
+              <div class="stars"><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-empty">★</span></div>
+              <span class="rating-count">(51 reviews)</span>
+            </div>
+            <div class="product-footer">
+              <div class="product-price-block">
+                <div class="product-price">$127 <span style="font-size:0.75rem; color:var(--slate-300); text-decoration:line-through; font-weight:400;">$149</span></div>
+                <div class="stock-indicator in-stock"><span class="stock-dot"></span>In Stock (67)</div>
+              </div>
+              <div class="product-actions">
+                <a href="product.html" class="btn btn-ghost-orange btn-sm">Details</a>
+                <button class="btn btn-primary btn-sm">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 7 -->
+        <div class="product-card">
+          <div class="product-image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M16.24 7.76l-1.41 1.41M4.93 4.93l1.41 1.41M7.76 7.76l1.41 1.41M21 12h-2M5 12H3M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41"/></svg>
+            <div class="product-image-tag">TMP-10</div>
+          </div>
+          <div class="product-body">
+            <div class="product-category">Sensor</div>
+            <div class="product-name">TempSense TMP-10</div>
+            <div class="product-model">SKU: TMP10-BT-DUAL</div>
+            <div class="product-specs">
+              <div class="product-spec">Dual temperature probes</div>
+              <div class="product-spec">Range: -40°C to +125°C</div>
+              <div class="product-spec">Bluetooth 5.0 wireless</div>
+              <div class="product-spec">Cold chain compliance logging</div>
+            </div>
+            <div class="product-rating">
+              <div class="stars"><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span></div>
+              <span class="rating-count">(28 reviews)</span>
+            </div>
+            <div class="product-footer">
+              <div class="product-price-block">
+                <div class="product-price">$89</div>
+                <div class="stock-indicator in-stock"><span class="stock-dot"></span>In Stock (102)</div>
+              </div>
+              <div class="product-actions">
+                <a href="product.html" class="btn btn-ghost-orange btn-sm">Details</a>
+                <button class="btn btn-primary btn-sm">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 8 -->
+        <div class="product-card">
+          <div class="product-badge badge-clearance">Clearance</div>
+          <div class="product-image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <div class="product-image-tag">GT-3000</div>
+          </div>
+          <div class="product-body">
+            <div class="product-category">GPS Tracker</div>
+            <div class="product-name">GeoTracker GT-3000 (Gen 3)</div>
+            <div class="product-model">SKU: GT3000-3G (End-of-Life)</div>
+            <div class="product-specs">
+              <div class="product-spec">3G UMTS connectivity</div>
+              <div class="product-spec">GPS + GLONASS</div>
+              <div class="product-spec">Update interval: 60s</div>
+              <div class="product-spec">External antenna option</div>
+            </div>
+            <div class="product-rating">
+              <div class="stars"><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-empty">★</span><span class="star-empty">★</span></div>
+              <span class="rating-count">(203 reviews)</span>
+            </div>
+            <div class="product-footer">
+              <div class="product-price-block">
+                <div class="product-price">$59 <span style="font-size:0.75rem; color:var(--slate-300); text-decoration:line-through; font-weight:400;">$99</span></div>
+                <div class="stock-indicator low-stock"><span class="stock-dot"></span>Low Stock (5)</div>
+              </div>
+              <div class="product-actions">
+                <a href="product.html" class="btn btn-ghost-orange btn-sm">Details</a>
+                <button class="btn btn-primary btn-sm">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 9 -->
+        <div class="product-card">
+          <div class="product-badge badge-new">New 2025</div>
+          <div class="product-image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <div class="product-image-tag">GW-200E</div>
+          </div>
+          <div class="product-body">
+            <div class="product-category">IoT Gateway</div>
+            <div class="product-name">IoT Gateway GW-200 Edge</div>
+            <div class="product-model">SKU: GW200-EDGE-AI</div>
+            <div class="product-specs">
+              <div class="product-spec">AI-powered driver behavior analysis</div>
+              <div class="product-spec">5G-ready modem (4G fallback)</div>
+              <div class="product-spec">Local data processing (no cloud lag)</div>
+              <div class="product-spec">Up to 64GB onboard storage</div>
+            </div>
+            <div class="product-rating">
+              <div class="stars"><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span></div>
+              <span class="rating-count">(9 reviews)</span>
+            </div>
+            <div class="product-footer">
+              <div class="product-price-block">
+                <div class="product-price">$595</div>
+                <div class="stock-indicator in-stock"><span class="stock-dot"></span>In Stock (11)</div>
+              </div>
+              <div class="product-actions">
+                <a href="product.html" class="btn btn-ghost-orange btn-sm">Details</a>
+                <button class="btn btn-primary btn-sm">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination">
+        <div class="page-btn arrow">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+        </div>
+        <div class="page-btn active">1</div>
+        <div class="page-btn">2</div>
+        <div class="page-btn">3</div>
+        <div class="page-btn" style="pointer-events:none; border:none; background:none;">...</div>
+        <div class="page-btn">6</div>
+        <div class="page-btn arrow">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <span class="footer-copy">© 2025 GeoTrack Pro. All rights reserved.</span>
+      <div class="footer-links-row">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Filter opt click toggle
+document.querySelectorAll('.filter-opt').forEach(opt => {
+  opt.addEventListener('click', () => opt.classList.toggle('checked'));
+});
+// View toggle
+document.querySelectorAll('.view-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+</script>
+
+</body>
+</html>
